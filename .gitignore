@@ -21,6 +21,7 @@
 **/.pytest_cache/
 **/*.pyc
 **/*.pb
+*.etli
 
 # Docker/Singularity
 **/*.sif
@@ -73,3 +74,4 @@ tests/
 # TacSL sensor
 **/tactile_record/*
 **/gelsight_r15_data/*
+*.etli

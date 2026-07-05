@@ -1,75 +1,66 @@
-# Heterogeneous two-arm task allocation (Isaac Lab)
+# Multi-Robot VLM Task Allocation — code
 
-MSc dissertation prototype. A Franka Panda and a UR10e (Robotiq 2F-85) on a table.
-A language model (Qwen, served locally) decides which arm handles which object; the
-execution layer carries the plan out in Isaac Lab. The plan can include a RELAY: one
-arm sets an object down at a shared point, the other picks it up and carries it on.
+Four robotic arms on a table (two UR10e, two Franka Panda), one per edge, driven by a
+vision-language model (Qwen) that plans pick-and-place / relay tasks. The model reads a
+symbolic state (and, in the VLM condition, a top-down image), produces a plan, the plan 
+is checked, and the arms execute it.
 
-The research angle: object fragility is shown only VISUALLY and never written into the
-symbolic state the planner sees, so we can measure what visual grounding adds to the
-allocation decision.
+## Folder layout (flat code, no packaging)
 
----
-
-## Folder layout (flat code, no packaging needed)
-
-    scene.py            run this; the simulator side (imports Isaac Lab)
-    state.py            pure Python: the fragility-free symbolic state
-    planner.py          pure Python: the LLM planner (steps + dependencies)
-    baselines.py        parked rule-based allocator (not wired in)
-    README.md           this file
+    scene.py          THE scene. Run this. Describes the world (table, four arms,
+                      objects, top-down camera) and runs the tasks. Has run MODES.
+    controllers.py    Arm control: the shared IK + kinematic-grasp logic, and the
+                      Franka/UR subclasses. One source of truth for how an arm moves.
+    state.py          Pure Python: builds the symbolic state the model sees (neutral 
+                      object labels, arms, locations; cue-leak gate).
+    planner.py        Pure Python: asks Qwen for a plan (text, or text + image) and
+                      checks it (real names, no dependency loops, every move reachable).
+    baselines.py      Parked rule-based allocator (not wired in).
+    test_qwen.py      Standalone check that the planner can reach the Qwen endpoint.
+    README.md
     docs/
-      ARCHITECTURE.md            the layered design + roadmap
-      LITERATURE_POSITIONING.md  how the state design relates to prior work
+      ARCHITECTURE.md
+      LITERATURE_POSITIONING.md
+    archive/          Retired files kept for reference (the old two-arm scene, etc.).
 
-Keep `scene.py`, `state.py`, `planner.py`, and `baselines.py` in the SAME folder so
-they import each other by plain name. Do not place a file named `types.py` (or other
-standard-library names) beside them: it shadows the standard library and breaks imports.
+Keep `scene.py`, `controllers.py`, `state.py`, `planner.py`, and `baselines.py` in the
+SAME folder so they import each other by plain name. `scene.py` imports `controllers`
+AFTER the Omniverse app launches (controllers imports Isaac Lab modules at import time).
 
----
+## Running
 
-## How to test, from quickest to fullest
+The environment (Isaac Lab 2.3.0 launchable; UR uses the Robotiq 2F-140 via a fallback
+import) and the Qwen endpoint are set outside the code. For the model, set three env vars:
 
-### 1. Test the pure-Python parts (no simulator, no model)
-From the project folder:
+    export QWEN_ENDPOINT="https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
+    export QWEN_MODEL="qwen-vl-max"
+    export QWEN_API_KEY="sk-..."
 
-    python state.py        # prints the allocator's view + the cue-leak gate firing
-    python planner.py       # shows the prompt, accepts a valid relay, rejects bad plans
+Confirm the endpoint answers first:
 
-These two need nothing installed except `requests` (only used when a real model is
-called, not in these examples).
+    python3 test_qwen.py
 
-### 2. Run the end-to-end relay in simulation (no model yet)
-This is the main thing built so far: a hand-written relay plan executed in Isaac Lab.
-Run it the way you run any Isaac Lab script in your environment, e.g.
+Then run the scene. Pick a mode by setting `MODE` near the bottom of `scene.py`:
 
-    python scene.py
+    "camera"  save one top-down frame to captures/ (proves the camera works)
+    "probe"   ask Qwen to DESCRIBE what it sees (proves the model reads the image)
+    "motion"  move each arm in and back (apparatus check)
+    "relay"   FLOOR condition: Qwen plans from TEXT only, then execute
+    "vlm"     VLM condition: Qwen plans from TEXT + a top-down image, then execute
 
-(or `./isaaclab.sh -p scene.py`, whichever your setup uses). It will:
-  - build the scene and settle both arms,
-  - build the symbolic state (to get the object label map),
-  - validate a two-step relay plan, then
-  - execute it: Franka places object_1 at the relay point, then UR carries it to
-    zone_b, then the viewer holds so you can see the result.
+    python3 scene.py            # windowed (falls back to headless on the launchable)
+    python3 scene.py --headless # no GUI
 
-Expect possibly one small tuning nudge to the relay point or zone_b coordinates if an
-arm strains to reach (the on-paper reach check passes, so any change is minor).
+The camera renders offscreen (enable_cameras is forced on), so it works even though the
+interactive GLFW window cannot open on the headless launchable.
 
-### 3. The full instruction -> plan -> execution loop (needs Qwen)
-Not wired yet end to end, and needs your local Qwen server running. When you start it,
-point the planner at it with environment variables if the defaults do not match:
+## The floor vs VLM comparison
 
-    export QWEN_ENDPOINT="http://localhost:8000/v1/chat/completions"
-    export QWEN_MODEL="Qwen2-VL-7B-Instruct"
+`relay` and `vlm` send the SAME model the SAME symbolic text; the only difference is
+whether a top-down image is attached. So the variable is modality, not model. This is
+the core of the measurement: what visual grounding adds to allocation.
 
-Then `make_plan(state)` in planner.py will return a real model-made plan that
-`run_plan` can execute. (Wiring this into scene.py is the next step.)
-
----
-
-## Status
-
-- Execution layer (two arms reach/grasp/lift/place, kinematic grasp): working.
-- Relay via a shared location (plan + validation + execution): built, ready to run.
-- Symbolic state with cue-leak gate, and the LLM planner: built, tested offline.
-- Next: run the relay in sim; then connect a live Qwen for typed instructions.
+Known open item: the fragility cue (a look-alike "glass" object) is not yet visually
+distinguishable to the model at the current top-down view — the probe reports both
+objects as light blue. Making the cue visible to the model is required before the VLM
+condition can show any advantage over the floor.

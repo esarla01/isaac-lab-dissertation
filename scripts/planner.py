@@ -5,9 +5,9 @@ a named location. A step can depend on earlier steps ("do not start me until tho
 are done"), which is what lets a plan express a relay: arm A places an object at a
 shared point, then arm B (depending on A) carries it onward.
 
-This file reads the fragility-free scene from state.py, asks the Qwen model for
-a plan, checks the plan makes sense, and hands it back. Execution runs the steps in
-dependency order.
+This file reads the symbolic scene from state.py, asks the Qwen model for a plan,
+checks the plan makes sense (including that each arm can actually LIFT and GRIP the
+object it is assigned), and hands it back. Execution runs the steps in dependency order.
 
 WHAT'S IN THIS FILE (in the order things happen):
   Step, Plan               - the result: ordered steps, with dependencies
@@ -17,9 +17,11 @@ WHAT'S IN THIS FILE (in the order things happen):
   check_plan(plan, state)  - the safety checks (real names, no loops, reachable)
   make_plan(state)         - do all of the above; this is what you call
 
-Note on the experiment: this is the text-only way of planning (the floor: no image,
-no fragility). The image-based way will be added later and will reuse ask_model.
-Baselines live in baselines.py.
+The arms are heterogeneous: they differ in reach, payload (strength), and grasp
+size. The allocator is meant to match each object's weight and size to an arm that
+can handle it. Baselines live in baselines.py.
+(An optional image argument is still plumbed through ask_model for future use, but
+the allocation here is capability-based and does not depend on it.)
 """
 
 import os
@@ -77,20 +79,23 @@ class Plan:
     steps: List[Step]
     made_by: str                          # how this plan was made, e.g. "text_llm"
     model_reply: Optional[str] = None     # the model's raw reply, kept for analysis
+    reasoning: Optional[str] = None       # the model's chain-of-thought, if requested
 
 
 def write_prompt(state, image_b64: Optional[str] = None) -> List[dict]:
     """Write the message we send the model: describe the scene, ask for a plan.
 
-    The scene (from state_to_code) lists arms, objects, and named locations, with no
-    fragility. We explain that a plan is steps that may depend on each other, and that
-    an object too far for one arm can be relayed via a shared location.
+    The scene (from state_to_code) lists the arms with their capabilities (reach,
+    payload, grasp_max_size), the objects (position, mass, footprint), and the named
+    locations. The prompt asks the model to work out, for EACH object, which arms can
+    actually handle it, then assign steps, using a relay when no single arm can do the
+    whole move. It also pins down the allowed names and the exact output shape, so the
+    model is less likely to invent names or wrap the JSON in prose.
 
-    If image_b64 is given (a base64-encoded RGB frame), it is attached to the user
-    message as an image content block, and a sentence is added telling the model to
-    use what it SEES about the objects. This is the ONLY difference between the
-    text-only floor condition (image_b64=None) and the VLM condition: same model, same
-    text, with or without the image. So modality, not model, is the variable.
+    image_b64 is accepted for compatibility but is NOT used for allocation in this
+    capability-based branch: everything the allocator needs is in the symbolic text. If
+    an image is passed it is attached to the message, but the model is not told to rely
+    on it.
     """
     scene = state_to_code(state)
     objects = [o.label for o in state.objects]
@@ -98,43 +103,52 @@ def write_prompt(state, image_b64: Optional[str] = None) -> List[dict]:
     places = [loc.name for loc in state.locations]
 
     instructions = (
-        "You plan pick-and-place steps for a team of robot arms. "
-        "Each step is one arm picking one object (wherever it currently is) and "
-        "placing it at one named location. An arm can only reach places within its "
-        "reach of its base. If no single arm can move an object all the way to its "
-        "destination, use a shared location as a relay: one arm places the object "
-        "there, and a second step (depending on the first) has another arm carry it "
-        "onward. Reply with JSON only, no extra text."
+        "You are a task allocator for a team of HETEROGENEOUS robot arms doing "
+        "pick-and-place. Each step has one arm pick up one object (wherever it "
+        "currently is) and place it at one named location.\n"
+        "\n"
+        "Every arm has hard capability limits, given in the scene:\n"
+        "  - reach: it can only pick up or place within this distance of its base.\n"
+        "  - payload: it can only lift an object whose mass is <= its payload.\n"
+        "  - grasp_max_size: it can only grip an object whose footprint is <= this.\n"
+        "\n"
+        "Method: for EACH object, first work out which arms satisfy ALL THREE limits "
+        "for BOTH the pickup position and the drop-off; assign the object only to such "
+        "an arm. If NO single arm can both pick up the object and reach its "
+        "destination, use a relay: one arm places the object at a shared location that "
+        "both arms can reach, and a second step (which depends_on the first) has "
+        "another capable arm carry it onward.\n"
+        "\n"
+        "Output rules: reply with a SINGLE JSON object and nothing else. No prose, no "
+        "explanation, no markdown code fences. The reply must start with '{' and end "
+        "with '}'."
     )
+
     question_text = (
         f"{scene}\n\n"
-        f"Objects: {objects}. Arms: {arms}. Locations: {places}.\n"
-    )
-    if image_b64 is not None:
-        # Explain how the picture relates to the labels, so the model can ground the
-        # neutral labels (object_1, ...) to what it sees by POSITION. The objects are
-        # labelled by position in the state, so position is the bridge between the
-        # text labels and the image.
-        question_text += (
-            "An overhead photo of the table is attached. The objects in the state are "
-            "labelled by their position; match each labelled object to what you see at "
-            "that position in the photo, and take its visible appearance into account "
-            "when you decide which arm should handle it.\n"
-        )
-    question_text += (
-        "Produce a plan as a list of steps. Give each step an id like \"s1\". "
-        "Use depends_on to list step ids that must finish first (empty if none).\n"
-        "Reply in this exact JSON shape:\n"
+        "Use ONLY these names (do not invent or rename):\n"
+        f"  arms: {arms}\n"
+        f"  objects: {objects}\n"
+        f"  locations: {places}\n"
+        "\n"
+        "Produce a plan as a list of steps. Each step has:\n"
+        '  - "id": a short unique id like "s1", "s2".\n'
+        '  - "arm": one of the arm names above.\n'
+        '  - "object": one of the object names above.\n'
+        '  - "place_at": one of the location names above.\n'
+        '  - "depends_on": list of ids of steps that must finish first (empty if none).\n'
+        '  - "reason": a short justification, e.g. which capability made this arm fit.\n'
+        "\n"
+        "Reply in EXACTLY this JSON shape:\n"
         '{"plan": [{"id": "s1", "arm": "<arm>", "object": "<object>", '
         '"place_at": "<location>", "depends_on": [], "reason": "<short reason>"}]}'
     )
 
     if image_b64 is None:
-        # Text-only floor: the content is a plain string.
         user_content = question_text
     else:
-        # VLM condition: the content is a list of blocks (image + text), the shape the
-        # OpenAI-compatible vision API expects.
+        # Image attached for compatibility only; allocation is capability-based and does
+        # not use it, so no appearance instruction is given.
         user_content = [
             {"type": "image_url",
              "image_url": {"url": f"data:image/png;base64,{image_b64}"}},
@@ -245,6 +259,18 @@ def check_plan(plan: Plan, state) -> None:
             raise PlannerError(
                 f"step {s.id}: {s.arm} cannot reach location {s.place_at} "
                 f"at {tuple(round(v,2) for v in drop_pos)}")
+        # Capability checks: the assigned arm must be strong enough to lift the object
+        # and have a wide enough grip to hold it. This is what makes the heterogeneous
+        # arms matter: a heavy/bulky object cannot be assigned to a weaker/narrower arm.
+        obj = objects[s.object_name]
+        if obj.mass > arm.payload:
+            raise PlannerError(
+                f"step {s.id}: {s.arm} (payload {arm.payload:.1f} kg) cannot lift "
+                f"{s.object_name} (mass {obj.mass:.2f} kg)")
+        if obj.footprint > arm.grasp_max_size:
+            raise PlannerError(
+                f"step {s.id}: {s.arm} (grasp_max_size {arm.grasp_max_size:.2f} m) cannot "
+                f"grip {s.object_name} (footprint {obj.footprint:.2f} m)")
         object_pos[s.object_name] = drop_pos      # object is now at the drop location
 
 
@@ -299,11 +325,13 @@ def ordered_steps(plan: Plan) -> List[Step]:
 if __name__ == "__main__":
     from state import WorldState, ObjectState, ArmState, LocationState
 
-    # object_1 sits on the franka side; zone_b is on the ur side, too far for franka.
+    # object_1: small/light (either arm). object_2: heavy+bulky (UR only).
+    # ArmState fields: name, base, reach, payload, grasp_max_size, gripper_type.
     demo = WorldState(
-        objects=[ObjectState("object_1", (-0.30, 0.0, 0.78), 0.05, 0.05)],
-        arms=[ArmState("franka", (-0.55, 0.0, 0.75), 0.70, 3.0, "parallel_jaw", 15.0),
-              ArmState("ur", (0.75, 0.0, 0.75), 0.70, 12.5, "adaptive_2f", 20.0)],
+        objects=[ObjectState("object_1", (-0.30, 0.0, 0.78), 0.20, 0.05),
+                 ObjectState("object_2", (0.10, 0.0, 0.78), 8.00, 0.12)],
+        arms=[ArmState("franka", (-0.55, 0.0, 0.75), 0.70, 3.0, 0.08, "parallel_jaw"),
+              ArmState("ur", (0.75, 0.0, 0.75), 0.70, 12.5, 0.14, "adaptive_2f")],
         locations=[LocationState("relay", (0.10, 0.0, 0.78)),
                    LocationState("zone_b", (0.55, 0.0, 0.78))],
         goal="Move object_1 to zone_b.",
@@ -347,3 +375,10 @@ if __name__ == "__main__":
         read_plan_from_reply(loop, demo)
     except PlannerError as e:
         print("  (b) looping plan rejected:", e)
+    # (c) franka asked to handle the heavy/bulky object_2 (beyond its payload + grip)
+    over = ('{"plan": [{"id": "s1", "arm": "franka", "object": "object_2", '
+            '"place_at": "relay", "depends_on": []}]}')
+    try:
+        read_plan_from_reply(over, demo)
+    except PlannerError as e:
+        print("  (c) over-capability plan rejected:", e)
