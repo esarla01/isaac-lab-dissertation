@@ -69,9 +69,11 @@ def run_scenario(cell, coord, until=None, max_ticks=MAX_TICKS, watch=None):
     return False
 
 
-def reset_cell(cell, arms):
-    """Restore every arm to its default stance so one scenario's outcome
-    (including a physical wreck) cannot contaminate the next."""
+def reset_cell(cell, arms, engine=None):
+    """Restore every arm to its default stance AND clear the table, so one
+    scenario's outcome (a wreck, or leftover placed objects) cannot
+    contaminate the next. Retiring objects is what stops a finished block
+    from a previous scenario being re-grabbed."""
     for a in arms.values():
         a.enable()
         a.clear_goal()
@@ -79,6 +81,8 @@ def reset_cell(cell, arms):
         q = a.robot.data.default_joint_pos.clone()
         a.robot.write_joint_state_to_sim(q, torch.zeros_like(q))
         a.robot.set_joint_position_target(q)
+    if engine is not None:
+        engine.retire_all()
     cell.hold(60)
 
 
@@ -127,7 +131,7 @@ def main():
     # ---- A. contention on the centre zone -----------------------------------
     if want in ("A", "all"):
         print("\n[L2] scenario A: two arms contest the centre zone")
-        coord = Coordinator(cell, zonemap)
+        coord = Coordinator(cell, zonemap, engine=engine)
         a1 = engine.activate_object(-0.85, 0.15)     # ur_w side
         a2 = engine.activate_object(0.85, -0.15)     # ur_e side
         cell.hold(60)
@@ -150,9 +154,9 @@ def main():
 
     # ---- B. handover through a pad -------------------------------------------
     if want in ("B", "all"):
-        reset_cell(cell, arms)
+        reset_cell(cell, arms, engine)
         print("\n[L2] scenario B: handover (ur_w object, ur_e destination)")
-        coord = Coordinator(cell, zonemap)
+        coord = Coordinator(cell, zonemap, engine=engine)
         obj_xy = exclusive_cell(zonemap, "ur_w", (-1.30, 0.35))
         dest_xy = exclusive_cell(zonemap, "ur_e", (1.30, 0.35))
         print(f"[L2] B: obj {obj_xy} (ur_w only) -> dest {dest_xy} (ur_e only)")
@@ -167,7 +171,7 @@ def main():
     # ---- C. D3 mid-transport, task recovered ---------------------------------
     if want in ("C", "all"):
         print("\n[L2] scenario C: disable the carrier mid-task")
-        coord = Coordinator(cell, zonemap)
+        coord = Coordinator(cell, zonemap, engine=engine)
         c = engine.activate_object(-0.55, 0.30)      # in the ur_w / franka_n overlap
         cell.hold(60)
         coord.submit(c, (0.0, 0.0))                  # centre: several arms reach it

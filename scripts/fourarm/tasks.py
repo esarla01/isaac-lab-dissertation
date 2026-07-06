@@ -58,7 +58,8 @@ def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
         b = C.ARMS[arm]["pos"]
         return math.hypot(xy[0] - b[0], xy[1] - b[1])
 
-    direct = [a for a in idle_arms
+    capable = [a for a in idle_arms if C.can_grasp(a, task.obj)]
+    direct = [a for a in capable
               if zonemap.reachable(a, *obj_xy) and zonemap.reachable(a, *task.dest)]
     if direct:
         return min(direct, key=lambda a: dist(a, obj_xy)), task.dest, None
@@ -67,10 +68,10 @@ def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
     # (idle or not) that also reaches the destination.
     for pad, spec in C.EXCHANGE_PADS.items():
         px, py = spec["pos"]
-        first = [a for a in idle_arms
+        first = [a for a in capable
                  if zonemap.reachable(a, *obj_xy) and zonemap.reachable(a, px, py)]
-        second = [a for a in C.ARMS
-                  if zonemap.reachable(a, px, py) and zonemap.reachable(a, *task.dest)]
+        second = [a for a in C.ARMS if C.can_grasp(a, task.obj)
+                  and zonemap.reachable(a, px, py) and zonemap.reachable(a, *task.dest)]
         second = [a for a in second if a not in first or len(first) > 1]
         if first and second:
             sub = Task(obj=task.obj, dest=(px, py))
@@ -83,11 +84,12 @@ def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
 # ---------------------------------------------------------------------------
 
 class ArmAgent:
-    def __init__(self, arm, scene, locks, metrics):
+    def __init__(self, arm, scene, locks, metrics, coord=None):
         self.arm = arm
         self.scene = scene
         self.locks = locks
         self.m = metrics
+        self.coord = coord          # backref, for object retirement on completion
         self.state = "IDLE"
         self.task = None
         self.target = None                # this leg's place target (x, y)
@@ -182,10 +184,10 @@ class ArmAgent:
 
     def _lower(self):
         tx, ty = self.target
-        self.arm.set_goal(tx, ty, C.OBJECT_SPAWN_Z + C.HANG)
+        self.arm.set_goal(tx, ty, C.OBJECT_SPAWN_Z + C.HANG + C.PLACE_CLEARANCE)
         if self._arrived():
             self.arm.clear_goal()
-            self.arm.detach()
+            self.arm.detach(place_xy=self.target)   # kinematic set-down
             self.state, self._timer = "RELEASE", 0
 
     def _release(self):
@@ -212,6 +214,7 @@ class ArmAgent:
                 self.task.done = True
                 self.m.completed[self.arm.name] += 1
                 self.task = None
+            self.arm.tuck()
             self.state = "IDLE"
 
     # ------------------------------------------------------------- aborts --
@@ -257,14 +260,15 @@ class Coordinator:
     """Owns the pool, allocator, locks, and metrics. Call tick() every
     cell.tick(); pending() tells you when everything is done."""
 
-    def __init__(self, cell, zonemap, allocate=rule_based_allocate):
+    def __init__(self, cell, zonemap, allocate=rule_based_allocate, engine=None):
         self.cell = cell
         self.zonemap = zonemap
         self.allocate = allocate
+        self.engine = engine        # optional: retire completed objects
         self.locks = ZoneLocks()
         self.m = Metrics(blocked={n: 0 for n in cell.arms},
                          completed={n: 0 for n in cell.arms})
-        self.agents = {n: ArmAgent(a, cell.scene, self.locks, self.m)
+        self.agents = {n: ArmAgent(a, cell.scene, self.locks, self.m, coord=self)
                        for n, a in cell.arms.items()}
         self.pool: list[Task] = []
         self._warned: set[int] = set()

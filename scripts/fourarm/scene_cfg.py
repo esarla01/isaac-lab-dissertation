@@ -40,6 +40,8 @@ def _pool_object_cfg(i):
             rigid_props=sim_utils.RigidBodyPropertiesCfg(),
             mass_props=sim_utils.MassPropertiesCfg(mass=0.05),
             collision_props=sim_utils.CollisionPropertiesCfg(),
+            physics_material=sim_utils.RigidBodyMaterialCfg(
+                static_friction=1.0, dynamic_friction=0.9),
             visual_material=sim_utils.PreviewSurfaceCfg(
                 diffuse_color=C.CATEGORY_RGB[category]),
         ),
@@ -60,6 +62,8 @@ class FourArmSceneCfg(InteractiveSceneCfg):
             size=C.TABLE_TOP,
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.62, 0.46, 0.30)),
             collision_props=sim_utils.CollisionPropertiesCfg(),
+            physics_material=sim_utils.RigidBodyMaterialCfg(
+                static_friction=1.0, dynamic_friction=0.9),
         ),
         init_state=AssetBaseCfg.InitialStateCfg(
             pos=(0.0, 0.0, C.TABLE_H - C.TABLE_TOP[2] / 2)),
@@ -81,7 +85,7 @@ class FourArmSceneCfg(InteractiveSceneCfg):
         ),
         data_types=["rgb"],
         spawn=sim_utils.PinholeCameraCfg(
-            focal_length=30.0, focus_distance=400.0,
+            focal_length=32.0, focus_distance=400.0,
             horizontal_aperture=20.955, clipping_range=(0.1, 20.0),
         ),
         width=1024, height=1024,

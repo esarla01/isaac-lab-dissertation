@@ -26,9 +26,24 @@ ARMS = {
 
 # Joint and end-effector names exactly as in the tutorial's two variants.
 ARM_TYPES = {
-    "franka": {"joint_names": ["panda_joint.*"], "ee_body": "panda_hand", "reach": 0.855},
-    "ur10":   {"joint_names": [".*"],            "ee_body": "ee_link",    "reach": 1.30},
+    # max_grasp_m: largest graspable object dimension; payload_kg: max mass.
+    # Modelled on real hardware (Franka hand ~8 cm opening, 3 kg payload;
+    # UR10 with a large industrial gripper ~14 cm, 10 kg). Enforced in
+    # attach(), the allocator filter, and the Layer 4 validator, exactly
+    # like reachability.
+    "franka": {"joint_names": ["panda_joint.*"], "ee_body": "panda_hand",
+               "reach": 0.855, "max_grasp_m": 0.08, "payload_kg": 3.0},
+    "ur10":   {"joint_names": [".*"],            "ee_body": "ee_link",
+               "reach": 1.30,  "max_grasp_m": 0.14, "payload_kg": 10.0},
 }
+
+
+def can_grasp(arm_name, obj_name):
+    """Capability check: object size and mass within the arm's limits.
+    Objects missing from OBJECT_SPECS use the default (small cube)."""
+    t = ARM_TYPES[ARMS[arm_name]["type"]]
+    spec = OBJECT_SPECS.get(obj_name, OBJECT_SPECS["_default"])
+    return spec["grasp_m"] <= t["max_grasp_m"] and spec["mass_kg"] <= t["payload_kg"]
 
 # Compact elbow-up rest stance for the URs (set as their default joint state
 # in the scene config; low gravity torque, tool above the base).
@@ -36,6 +51,20 @@ UR_READY_JOINT_POS = {
     "shoulder_pan_joint": 0.0, "shoulder_lift_joint": -1.57, "elbow_joint": 1.57,
     "wrist_1_joint": -1.57, "wrist_2_joint": -1.57, "wrist_3_joint": 0.0,
 }
+
+# Idle tuck stances, commanded in joint space once an arm has parked. URs
+# fold into their proven ready pose. Frankas rely on the sideways home
+# instead (see HOME_XY); the tuck below is the FALLBACK if the sideways
+# park is still too bulky: wire it by adding "franka": FRANKA_TUCK_JOINT_POS
+# to TUCK_JOINT_POS. Sign note: the default stance pitches the shoulder
+# toward the table with panda_joint2 = -0.569, so POSITIVE joint2 leans
+# away; flip its sign if the video shows the fold going inward.
+FRANKA_TUCK_JOINT_POS = {
+    "panda_joint1": 0.0, "panda_joint2": 0.9, "panda_joint3": 0.0,
+    "panda_joint4": -2.7, "panda_joint5": 0.0, "panda_joint6": 1.6,
+    "panda_joint7": 0.785,
+}
+TUCK_JOINT_POS = {"ur10": UR_READY_JOINT_POS}
 
 # ---------------------------------------------------------- exchange pads --
 # "center" is reachable by all four arms; corner pads each sit in one
@@ -51,6 +80,8 @@ EXCHANGE_PADS = {
 # ---------------------------------------------------------------- objects --
 OBJECT_SIZE = 0.05
 OBJECT_SPAWN_Z = TABLE_H + OBJECT_SIZE / 2
+MIN_OBJ_SPACING = 0.18                # teleported spawns keep this far from
+                                      # active objects (overlap would eject)
 NUM_POOL_OBJECTS = 16
 PARK_POS = (4.0, 4.0, -1.0)
 OBJECT_CATEGORIES = ["red", "green", "blue", "yellow"]
@@ -65,6 +96,10 @@ HOVER_Z = TABLE_H + 0.30
 SETTLE_STEPS = 90
 REACH_TOL = 0.02                      # arrival tolerance (m)
 HANG = 0.10                           # carried object hangs this far below the EE
+PLACE_CLEARANCE = 0.06                # extra release height so the wrist never
+                                      # touches the set-down object (position-only
+                                      # IK leaves wrist orientation free, and stall
+                                      # acceptance can arrive up to LOOSE_TOL low)
 ATTACH_TOL = 0.10                     # extra slack allowed when attaching
 
 # ------------------------------------------------------------ reachability --
@@ -82,8 +117,28 @@ STALL_ACCEPT_TICKS = 120              # accept arrival after this long if close
 LOOSE_TOL = 0.08                      # 'close' bound for stall acceptance (m)
 
 # Idle/park positions: near each arm's own base, clear of the shared middle.
+# Idle park positions. URs retreat well behind the shared space. Frankas
+# park almost directly above their own bases: at (0, +-0.40) an idle Franka
+# leaned forward with its forearm slanting over the table and a UR working a
+# centre pick collided with it (position-only IK leaves the wrist free to
+# stick out, and stall acceptance adds up to LOOSE_TOL of arrival error, so
+# nominal gaps need real margin). At +-0.55 the parked arm stands as a
+# compact near-vertical column at the table edge.
 HOME_XY = {
     "ur_w": (-0.85, 0.0), "ur_e": (0.85, 0.0),
-    "franka_s": (0.0, -0.40), "franka_n": (0.0, 0.40),
+    # Franka homes are SIDEWAYS along each arm's own table edge. This
+    # rotates the whole arm plane at the base joint, so the upper arm,
+    # elbow, and forearm lie along the edge strip nothing else uses,
+    # instead of leaning toward the centre. Opposite lateral sides so the
+    # two parked arms occupy different quadrant corners.
+    "franka_s": (-0.30, -0.68), "franka_n": (0.30, 0.68),
 }
+
 MAX_TASK_ATTEMPTS = 4                 # aborts before a task is marked failed
+
+# Per-object grasp specs: grasp_m is the smallest horizontal dimension the
+# gripper must span; mass_kg the object mass. The YCB import fills this
+# table; unknown objects fall back to _default (the small cube).
+OBJECT_SPECS = {
+    "_default": {"grasp_m": 0.05, "mass_kg": 0.05},
+}

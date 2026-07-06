@@ -32,6 +32,20 @@ def _table_xy(rng, margin=0.15):
             rng.uniform(-C.TABLE_HALF_Y + margin, C.TABLE_HALF_Y - margin))
 
 
+def _clear_xy(rng, occupied, margin=0.15, tries=30):
+    """A table position at least MIN_OBJ_SPACING from every occupied (x, y).
+    Teleporting an object onto another interpenetrates, and PhysX resolves
+    that by firing them apart, so spawn positions must be reject-sampled.
+    Falls back to the last sample if the table is too crowded (logged)."""
+    for _ in range(tries):
+        x, y = _table_xy(rng, margin)
+        if all((x - ox) ** 2 + (y - oy) ** 2 >= C.MIN_OBJ_SPACING ** 2
+               for ox, oy in occupied):
+            return x, y
+    print("[disrupt] warning: no clear spawn cell found, placing anyway")
+    return x, y
+
+
 def make_schedule(seed, profile):
     """profile in {none, D1, D2, D3, D4, mixed}. Deterministic per seed."""
     rng = random.Random(seed)
@@ -75,17 +89,44 @@ class DisruptionEngine:
         obj.write_root_pose_to_sim(pose)
         obj.write_root_velocity_to_sim(torch.zeros((1, 6), device=self.device))
 
-    def activate_object(self, x, y):
-        """Teleport the next parked object onto the table. Returns its name."""
+    def _occupied(self):
+        return [(float(self.scene[o].data.root_pos_w[0, 0]),
+                 float(self.scene[o].data.root_pos_w[0, 1]))
+                for o in self.active]
+
+    def retire_object(self, name):
+        """Park an object back off the table and drop it from the active set,
+        so a completed object is never reconsidered for a task."""
+        if name in self.active:
+            self.active.remove(name)
+            pose = torch.tensor([[C.PARK_POS[0], C.PARK_POS[1], C.PARK_POS[2],
+                                  1.0, 0.0, 0.0, 0.0]],
+                                device=self.device, dtype=torch.float32)
+            self.scene[name].write_root_pose_to_sim(pose)
+            self.scene[name].write_root_velocity_to_sim(
+                torch.zeros((1, 6), device=self.device))
+            self.parked.append(name)
+
+    def retire_all(self):
+        """Retire every active object. Used to clear the table between test
+        scenarios so leftovers cannot be re-grabbed."""
+        for name in list(self.active):
+            self.retire_object(name)
+
+    def activate_object(self, x=None, y=None):
+        """Teleport the next parked object onto the table. With no position
+        given, a clear spot away from active objects is sampled."""
         if not self.parked:
             return None
+        if x is None:
+            x, y = _clear_xy(self.rng, self._occupied())
         name = self.parked.pop(0)
         self._teleport(name, x, y)
         self.active.append(name)
         return name
 
     def populate_initial(self, n):
-        return [self.activate_object(*_table_xy(self.rng)) for _ in range(n)]
+        return [self.activate_object() for _ in range(n)]
 
     def step(self, t):
         """Apply all events due at episode time t. Returns applied events."""
@@ -100,13 +141,21 @@ class DisruptionEngine:
 
     def _apply(self, e):
         if e.kind == "spawn":
-            e.params["object"] = self.activate_object(e.params["x"], e.params["y"])
+            x, y = _clear_xy(self.rng, self._occupied())   # scheduled xy may
+            e.params["x"], e.params["y"] = x, y            # now be occupied
+            e.params["object"] = self.activate_object(x, y)
         elif e.kind == "displace":
             carried = {a._carried[0] for a in self.arms.values() if a._carried is not None}
             free = [o for o in self.active if o not in carried]
             if free:
                 name = self.rng.choice(free)
-                self._teleport(name, e.params["x"], e.params["y"])
+                others = [(ox, oy) for o in self.active if o != name
+                          for ox, oy in [(
+                              float(self.scene[o].data.root_pos_w[0, 0]),
+                              float(self.scene[o].data.root_pos_w[0, 1]))]]
+                x, y = _clear_xy(self.rng, others)
+                self._teleport(name, x, y)
+                e.params["x"], e.params["y"] = x, y
                 e.params["object"] = name
         elif e.kind == "disable_arm":
             self.arms[e.params["arm"]].disable(drop=e.params.get("drop", True))

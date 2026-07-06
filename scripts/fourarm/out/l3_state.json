@@ -1,0 +1,253 @@
+{
+ "tick": 820,
+ "table": {
+  "size_xy": [
+   2.8,
+   1.6
+  ],
+  "zones": [
+   "center",
+   "nw",
+   "ne",
+   "sw",
+   "se"
+  ],
+  "center_radius": 0.35
+ },
+ "exchange_pads": {
+  "center": {
+   "xy": [
+    0.0,
+    0.0
+   ],
+   "arms": [
+    "ur_w",
+    "ur_e",
+    "franka_s",
+    "franka_n"
+   ]
+  },
+  "pad_nw": {
+   "xy": [
+    -0.5,
+    0.35
+   ],
+   "arms": [
+    "ur_w",
+    "franka_n"
+   ]
+  },
+  "pad_ne": {
+   "xy": [
+    0.5,
+    0.35
+   ],
+   "arms": [
+    "ur_e",
+    "franka_n"
+   ]
+  },
+  "pad_se": {
+   "xy": [
+    0.5,
+    -0.35
+   ],
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ]
+  },
+  "pad_sw": {
+   "xy": [
+    -0.5,
+    -0.35
+   ],
+   "arms": [
+    "ur_w",
+    "franka_s"
+   ]
+  }
+ },
+ "arms": [
+  {
+   "name": "ur_w",
+   "type": "ur10",
+   "base_xy": [
+    -1.15,
+    0.0
+   ],
+   "reach_m": 1.3,
+   "max_grasp_m": 0.14,
+   "payload_kg": 10.0,
+   "state": "TO_PLACE",
+   "disabled": false,
+   "holding": "obj_02",
+   "ee_xy": [
+    -0.46,
+    0.41
+   ]
+  },
+  {
+   "name": "ur_e",
+   "type": "ur10",
+   "base_xy": [
+    1.15,
+    0.0
+   ],
+   "reach_m": 1.3,
+   "max_grasp_m": 0.14,
+   "payload_kg": 10.0,
+   "state": "IDLE",
+   "disabled": false,
+   "holding": null,
+   "ee_xy": [
+    0.46,
+    -0.16
+   ]
+  },
+  {
+   "name": "franka_s",
+   "type": "franka",
+   "base_xy": [
+    0.0,
+    -0.6
+   ],
+   "reach_m": 0.855,
+   "max_grasp_m": 0.08,
+   "payload_kg": 3.0,
+   "state": "LOWER",
+   "disabled": false,
+   "holding": "obj_01",
+   "ee_xy": [
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "name": "franka_n",
+   "type": "franka",
+   "base_xy": [
+    0.0,
+    0.6
+   ],
+   "reach_m": 0.855,
+   "max_grasp_m": 0.08,
+   "payload_kg": 3.0,
+   "state": "IDLE",
+   "disabled": true,
+   "holding": null,
+   "ee_xy": [
+    -0.0,
+    0.21
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "name": "obj_00",
+   "color": "red",
+   "xy": [
+    -0.07,
+    0.08
+   ],
+   "zone": "center",
+   "grasp_m": 0.05,
+   "mass_kg": 0.05,
+   "carried_by": null
+  },
+  {
+   "name": "obj_01",
+   "color": "green",
+   "xy": [
+    -0.0,
+    0.0
+   ],
+   "zone": "center",
+   "grasp_m": 0.05,
+   "mass_kg": 0.05,
+   "carried_by": "franka_s"
+  },
+  {
+   "name": "obj_02",
+   "color": "blue",
+   "xy": [
+    -0.45,
+    0.41
+   ],
+   "zone": "nw",
+   "grasp_m": 0.05,
+   "mass_kg": 0.05,
+   "carried_by": "ur_w"
+  }
+ ],
+ "tasks": [
+  {
+   "id": 0,
+   "object": "obj_00",
+   "dest_xy": [
+    0.1,
+    0.05
+   ],
+   "dest_zone": "center",
+   "status": "done",
+   "attempts": 0
+  },
+  {
+   "id": 1,
+   "object": "obj_01",
+   "dest_xy": [
+    -0.6,
+    0.0
+   ],
+   "dest_zone": "nw",
+   "status": "waiting_on_3",
+   "attempts": 0
+  },
+  {
+   "id": 2,
+   "object": "obj_01",
+   "dest_xy": [
+    0.0,
+    0.0
+   ],
+   "dest_zone": "center",
+   "status": "done",
+   "attempts": 0
+  },
+  {
+   "id": 3,
+   "object": "obj_01",
+   "dest_xy": [
+    0.0,
+    0.0
+   ],
+   "dest_zone": "center",
+   "status": "in_progress",
+   "attempts": 0
+  },
+  {
+   "id": 4,
+   "object": "obj_02",
+   "dest_xy": [
+    0.0,
+    0.0
+   ],
+   "dest_zone": "center",
+   "status": "in_progress",
+   "attempts": 0
+  }
+ ],
+ "zone_locks": {
+  "center": "franka_s"
+ },
+ "recent_events": [],
+ "metrics": {
+  "blocked_ticks": {
+   "ur_w": 223,
+   "ur_e": 0,
+   "franka_s": 324,
+   "franka_n": 0
+  },
+  "requeued": 0
+ }
+}

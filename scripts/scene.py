@@ -248,7 +248,7 @@ class SceneCfg(InteractiveSceneCfg):
         ),
         data_types=["rgb"],
         spawn=sim_utils.PinholeCameraCfg(
-            focal_length=40.0,                # longer lens -> tighter view, table fills frame
+            focal_length=28.0,                # longer lens -> tighter view, table fills frame
             focus_distance=400.0,
             horizontal_aperture=20.955, clipping_range=(0.1, 20.0),
         ),

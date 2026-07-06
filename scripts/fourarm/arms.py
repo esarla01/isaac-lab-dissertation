@@ -66,6 +66,7 @@ class Arm:
         self.disabled = False
         self._goal = None                           # (pos tuple, quat tuple)
         self._carried = None                        # (name, asset) or None
+        self._carry_off = (0.0, 0.0)                # grasp-time XY offset, EE to object
 
     # -------------------------------------------------------------- state --
     def ee_pos_w(self):
@@ -125,17 +126,51 @@ class Arm:
 
     # ---------------------------------------------------- kinematic grasp --
     def attach(self, obj_name):
-        """Attach the object if the EE hovers within tolerance above it."""
+        """Attach the object if the EE hovers within tolerance above it AND
+        the object is within this arm's grasp-size and payload limits. The
+        capability check is what a physical gripper would enforce; with
+        kinematic grasping it must be explicit or every arm could lift
+        anything."""
+        if not C.can_grasp(self.name, obj_name):
+            return False
         obj = self.scene[obj_name]
         gap = float(torch.norm(self.ee_pos_w() - obj.data.root_pos_w[:, 0:3]))
         if gap > C.HANG + C.ATTACH_TOL:
             return False
+        # Preserve the grasp-time lateral offset. Pinning the object directly
+        # under the EE instead would teleport it sideways by up to the stall
+        # tolerance in one tick, at table height, and a kinematically driven
+        # block slams any neighbour in that jump (the observed slides when a
+        # nearby block is picked). With the offset preserved, the block lifts
+        # straight up from where it stands. The set-down at placement still
+        # puts it exactly on target.
+        ee = self.ee_pos_w()[0]
+        op = obj.data.root_pos_w[0]
+        self._carry_off = (float(op[0] - ee[0]), float(op[1] - ee[1]))
         self._carried = (obj_name, obj)
         return True
 
-    def detach(self):
+    def detach(self, place_xy=None):
+        """Release the carried object. With place_xy given (a deliberate
+        placement), the object is first SET DOWN kinematically: written to
+        rest on the table at that point with zero velocity, then unpinned.
+        This mirrors the kinematic grasp and prevents the ejection artifact
+        where stall-accepted vertical error left the pinned object
+        interpenetrating the table, so PhysX fired it sideways on release.
+        Without place_xy (aborts, D3 drops) the object is released wherever
+        it hangs and falls naturally, which is the intended drop behaviour."""
         name = self._carried[0] if self._carried else None
+        if self._carried is not None and place_xy is not None:
+            _, obj = self._carried
+            pose = torch.zeros((1, 7), device=self.device)
+            pose[:, 0] = float(place_xy[0])
+            pose[:, 1] = float(place_xy[1])
+            pose[:, 2] = C.OBJECT_SPAWN_Z + 0.003
+            pose[:, 3] = 1.0
+            obj.write_root_pose_to_sim(pose)
+            obj.write_root_velocity_to_sim(torch.zeros((1, 6), device=self.device))
         self._carried = None
+        self._carry_off = (0.0, 0.0)
         return name
 
     def update_carried(self):
@@ -146,10 +181,25 @@ class Arm:
         _, obj = self._carried
         pose = torch.zeros((1, 7), device=self.device)
         pose[:, 0:3] = self.ee_pos_w()
+        pose[:, 0] += self._carry_off[0]
+        pose[:, 1] += self._carry_off[1]
         pose[:, 2] -= C.HANG
         pose[:, 3] = 1.0
         obj.write_root_pose_to_sim(pose)
         obj.write_root_velocity_to_sim(torch.zeros((1, 6), device=self.device))
+
+    def tuck(self):
+        """Fold into the compact idle stance (joint space). Used when parked;
+        any subsequent set_goal simply overrides it with IK targets again."""
+        stance = C.TUCK_JOINT_POS.get(C.ARMS[self.name]["type"])
+        if not stance or self.disabled:
+            return
+        q = self.robot.data.default_joint_pos.clone()
+        for jname, val in stance.items():
+            ids, _ = self.robot.find_joints(jname)
+            q[:, ids[0]] = val
+        self.clear_goal()
+        self.robot.set_joint_position_target(q)
 
     # ----------------------------------------------------------- disruption --
     def disable(self, drop=True):

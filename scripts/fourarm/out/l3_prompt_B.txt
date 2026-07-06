@@ -1,0 +1,182 @@
+You are the task allocator for a four-arm robotic cell.
+
+The cell: a 2.8 x 1.6 m table, world origin at its centre, x east, y north.
+Two UR10 arms (reach 1.30 m, grasp up to 0.14 m and 10 kg) sit mid-table on
+the west and east edges. Two Franka arms (reach 0.855 m, grasp up to 0.08 m
+and 3 kg) sit on the south and north edges. All face inward. Objects must be
+transported to destinations. An arm can only do a task if BOTH the object
+and the destination are within its reach, AND the object fits within its
+grasp size and payload limits; large or heavy objects are UR-only. If no single
+arm can, route via an exchange pad reachable from both sides and answer with
+the pad leg. Zones (center disc r=0.35 m plus quadrants nw/ne/sw/se) are
+mutually exclusive workspaces; prefer allocations that avoid making arms
+queue for the same zone. Disabled arms cannot move and their bodies block
+the space where they froze.
+
+Answer ONLY with JSON, no prose:
+{"task_id": <int>, "arm": "<arm name>", "via_pad": "<pad name or null>",
+  "reason": "<one short sentence>"}
+
+The image is the overhead view of the table (top of image is north/+y, right is east/+x). Object positions must be read from the image.
+Known state:
+{
+ "arms": [
+  {
+   "name": "ur_w",
+   "type": "ur10",
+   "base_xy": [
+    -1.15,
+    0.0
+   ],
+   "reach_m": 1.3,
+   "state": "TO_PLACE",
+   "disabled": false
+  },
+  {
+   "name": "ur_e",
+   "type": "ur10",
+   "base_xy": [
+    1.15,
+    0.0
+   ],
+   "reach_m": 1.3,
+   "state": "IDLE",
+   "disabled": false
+  },
+  {
+   "name": "franka_s",
+   "type": "franka",
+   "base_xy": [
+    0.0,
+    -0.6
+   ],
+   "reach_m": 0.855,
+   "state": "LOWER",
+   "disabled": false
+  },
+  {
+   "name": "franka_n",
+   "type": "franka",
+   "base_xy": [
+    0.0,
+    0.6
+   ],
+   "reach_m": 0.855,
+   "state": "IDLE",
+   "disabled": true
+  }
+ ],
+ "tasks": [
+  {
+   "id": 0,
+   "object": "obj_00",
+   "dest_xy": [
+    0.1,
+    0.05
+   ],
+   "dest_zone": "center",
+   "status": "done",
+   "attempts": 0
+  },
+  {
+   "id": 1,
+   "object": "obj_01",
+   "dest_xy": [
+    -0.6,
+    0.0
+   ],
+   "dest_zone": "nw",
+   "status": "waiting_on_3",
+   "attempts": 0
+  },
+  {
+   "id": 2,
+   "object": "obj_01",
+   "dest_xy": [
+    0.0,
+    0.0
+   ],
+   "dest_zone": "center",
+   "status": "done",
+   "attempts": 0
+  },
+  {
+   "id": 3,
+   "object": "obj_01",
+   "dest_xy": [
+    0.0,
+    0.0
+   ],
+   "dest_zone": "center",
+   "status": "in_progress",
+   "attempts": 0
+  },
+  {
+   "id": 4,
+   "object": "obj_02",
+   "dest_xy": [
+    0.0,
+    0.0
+   ],
+   "dest_zone": "center",
+   "status": "in_progress",
+   "attempts": 0
+  }
+ ],
+ "exchange_pads": {
+  "center": {
+   "xy": [
+    0.0,
+    0.0
+   ],
+   "arms": [
+    "ur_w",
+    "ur_e",
+    "franka_s",
+    "franka_n"
+   ]
+  },
+  "pad_nw": {
+   "xy": [
+    -0.5,
+    0.35
+   ],
+   "arms": [
+    "ur_w",
+    "franka_n"
+   ]
+  },
+  "pad_ne": {
+   "xy": [
+    0.5,
+    0.35
+   ],
+   "arms": [
+    "ur_e",
+    "franka_n"
+   ]
+  },
+  "pad_se": {
+   "xy": [
+    0.5,
+    -0.35
+   ],
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ]
+  },
+  "pad_sw": {
+   "xy": [
+    -0.5,
+    -0.35
+   ],
+   "arms": [
+    "ur_w",
+    "franka_s"
+   ]
+  }
+ },
+ "recent_events": []
+}
+Allocate the most urgent queued task.
