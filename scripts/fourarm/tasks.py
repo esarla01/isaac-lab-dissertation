@@ -271,6 +271,7 @@ class Coordinator:
         self.agents = {n: ArmAgent(a, cell.scene, self.locks, self.m, coord=self)
                        for n, a in cell.arms.items()}
         self.pool: list[Task] = []
+        self._assign_round = 0        # bumped each tick; VLM allocator keys on it
         self._warned: set[int] = set()
 
     def submit(self, obj, dest):
@@ -320,6 +321,7 @@ class Coordinator:
                 return
 
     def tick(self):
+        self._assign_round += 1
         self._drain_disabled()
         self._assign()
         for agent in self.agents.values():

@@ -11,7 +11,10 @@ arm can, route via an exchange pad reachable from both sides and answer with
 the pad leg. Zones (center disc r=0.35 m plus quadrants nw/ne/sw/se) are
 mutually exclusive workspaces; prefer allocations that avoid making arms
 queue for the same zone. Disabled arms cannot move and their bodies block
-the space where they froze.
+the space where they froze. Tasks marked in_progress or waiting are already
+being handled: never reassign them. Choose only among queued tasks for an
+idle arm. If no queued task can be assigned to any idle arm right now,
+answer with task_id -1 and arm null.
 
 Answer ONLY with JSON, no prose:
 {"task_id": <int>, "arm": "<arm name>", "via_pad": "<pad name or null>",
@@ -68,17 +71,6 @@ Known state:
  ],
  "tasks": [
   {
-   "id": 0,
-   "object": "obj_00",
-   "dest_xy": [
-    0.1,
-    0.05
-   ],
-   "dest_zone": "center",
-   "status": "done",
-   "attempts": 0
-  },
-  {
    "id": 1,
    "object": "obj_01",
    "dest_xy": [
@@ -87,17 +79,6 @@ Known state:
    ],
    "dest_zone": "nw",
    "status": "waiting_on_3",
-   "attempts": 0
-  },
-  {
-   "id": 2,
-   "object": "obj_01",
-   "dest_xy": [
-    0.0,
-    0.0
-   ],
-   "dest_zone": "center",
-   "status": "done",
    "attempts": 0
   },
   {
@@ -179,4 +160,4 @@ Known state:
  },
  "recent_events": []
 }
-Allocate the most urgent queued task.
+Allocate the most urgent QUEUED task to an idle arm, or task_id -1 if none can be assigned now.

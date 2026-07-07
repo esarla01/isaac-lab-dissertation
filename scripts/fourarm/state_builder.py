@@ -75,12 +75,19 @@ def build_state(coord, engine, tick):
             return "waiting_on_" + str(t.waiting_on)
         return "queued"
 
+    # Only actionable tasks are shown to the allocator. Completed and failed
+    # tasks are hidden (they invite reasoning about already-handled work);
+    # their count is summarised instead. Handover parent/child both appear
+    # only while still active.
+    actionable = [t for t in coord.pool if not t.done and not t.failed]
     tasks = [{
         "id": t.id, "object": t.obj,
         "dest_xy": [round(v, 2) for v in t.dest],
         "dest_zone": zone_of(*t.dest),
         "status": task_status(t), "attempts": t.attempts,
-    } for t in coord.pool]
+    } for t in actionable]
+    completed_count = sum(1 for t in coord.pool if t.done)
+    failed_count = sum(1 for t in coord.pool if t.failed)
 
     events = [{"t": round(e.t, 1), "kind": e.kind,
                "params": {k: (round(v, 2) if isinstance(v, float) else v)
@@ -97,6 +104,8 @@ def build_state(coord, engine, tick):
         "arms": arms,
         "objects": objects,
         "tasks": tasks,
+        "tasks_completed": completed_count,
+        "tasks_failed": failed_count,
         "zone_locks": dict(coord.locks.holder),
         "recent_events": events,
         "metrics": {"blocked_ticks": dict(coord.m.blocked),
@@ -137,7 +146,10 @@ arm can, route via an exchange pad reachable from both sides and answer with
 the pad leg. Zones (center disc r={cr} m plus quadrants nw/ne/sw/se) are
 mutually exclusive workspaces; prefer allocations that avoid making arms
 queue for the same zone. Disabled arms cannot move and their bodies block
-the space where they froze.
+the space where they froze. Tasks marked in_progress or waiting are already
+being handled: never reassign them. Choose only among queued tasks for an
+idle arm. If no queued task can be assigned to any idle arm right now,
+answer with task_id -1 and arm null.
 
 Answer ONLY with JSON, no prose:
 {{"task_id": <int>, "arm": "<arm name>", "via_pad": "<pad name or null>",
@@ -153,7 +165,7 @@ def build_prompt(state, condition, image_b64=None):
     """Messages list (OpenAI chat format) for condition 'A' or 'B'."""
     if condition == "A":
         user_text = ("Cell state:\n" + json.dumps(state, indent=1) +
-                     "\nAllocate the most urgent queued task.")
+                     "\nAllocate the most urgent QUEUED task to an idle arm, or task_id -1 if none can be assigned now.")
         content = [{"type": "text", "text": user_text}]
     else:
         minimal = {
@@ -168,7 +180,7 @@ def build_prompt(state, condition, image_b64=None):
                      "(top of image is north/+y, right is east/+x). "
                      "Object positions must be read from the image.\n"
                      "Known state:\n" + json.dumps(minimal, indent=1) +
-                     "\nAllocate the most urgent queued task.")
+                     "\nAllocate the most urgent QUEUED task to an idle arm, or task_id -1 if none can be assigned now.")
         content = [
             {"type": "image_url",
              "image_url": {"url": f"data:image/png;base64,{image_b64}"}},
@@ -196,3 +208,8 @@ def parse_decision(text):
         d.setdefault("via_pad", None)
         return d
     return None
+
+
+def is_noop(decision):
+    """True if the model declined to allocate (nothing assignable now)."""
+    return decision is not None and decision.get("task_id") == -1

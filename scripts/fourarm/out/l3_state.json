@@ -182,17 +182,6 @@
  ],
  "tasks": [
   {
-   "id": 0,
-   "object": "obj_00",
-   "dest_xy": [
-    0.1,
-    0.05
-   ],
-   "dest_zone": "center",
-   "status": "done",
-   "attempts": 0
-  },
-  {
    "id": 1,
    "object": "obj_01",
    "dest_xy": [
@@ -201,17 +190,6 @@
    ],
    "dest_zone": "nw",
    "status": "waiting_on_3",
-   "attempts": 0
-  },
-  {
-   "id": 2,
-   "object": "obj_01",
-   "dest_xy": [
-    0.0,
-    0.0
-   ],
-   "dest_zone": "center",
-   "status": "done",
    "attempts": 0
   },
   {
@@ -237,6 +215,8 @@
    "attempts": 0
   }
  ],
+ "tasks_completed": 2,
+ "tasks_failed": 0,
  "zone_locks": {
   "center": "franka_s"
  },
