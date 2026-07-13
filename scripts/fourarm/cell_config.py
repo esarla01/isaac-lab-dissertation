@@ -32,17 +32,24 @@ ARM_TYPES = {
     # attach(), the allocator filter, and the Layer 4 validator, exactly
     # like reachability.
     "franka": {"joint_names": ["panda_joint.*"], "ee_body": "panda_hand",
-               "reach": 0.855, "max_grasp_m": 0.08, "payload_kg": 3.0},
+               "reach": 0.855, "max_grasp_m": 0.08, "payload_kg": 3.0,
+               "delicate_ok": True},
     "ur10":   {"joint_names": [".*"],            "ee_body": "ee_link",
-               "reach": 1.30,  "max_grasp_m": 0.14, "payload_kg": 10.0},
+               "reach": 1.30,  "max_grasp_m": 0.14, "payload_kg": 10.0,
+               "delicate_ok": False},
 }
 
 
 def can_grasp(arm_name, obj_name):
-    """Capability check: object size and mass within the arm's limits.
-    Objects missing from OBJECT_SPECS use the default (small cube)."""
+    """Capability check: object size and mass within the arm's limits, and
+    delicate objects (force-controlled grasp required) only for arms with
+    delicate_ok. Objects missing from OBJECT_SPECS use the default (small
+    cube); missing 'delicate' defaults to False, so every existing object
+    and every cube behaves exactly as before."""
     t = ARM_TYPES[ARMS[arm_name]["type"]]
     spec = OBJECT_SPECS.get(obj_name, OBJECT_SPECS["_default"])
+    if spec.get("delicate", False) and not t["delicate_ok"]:
+        return False
     return spec["grasp_m"] <= t["max_grasp_m"] and spec["mass_kg"] <= t["payload_kg"]
 
 # Compact elbow-up rest stance for the URs (set as their default joint state
@@ -135,10 +142,14 @@ HOME_XY = {
 }
 
 MAX_TASK_ATTEMPTS = 4                 # aborts before a task is marked failed
+PAD_SKIP_RADIUS = 0.12                # handover planning ignores pads the
+                                      # object already sits on (prevents a
+                                      # degenerate pick-up-and-put-down leg)
 
 # Per-object grasp specs: grasp_m is the smallest horizontal dimension the
 # gripper must span; mass_kg the object mass. The YCB import fills this
 # table; unknown objects fall back to _default (the small cube).
 OBJECT_SPECS = {
-    "_default": {"grasp_m": 0.05, "mass_kg": 0.05},
+    "_default": {"grasp_m": 0.05, "mass_kg": 0.05,
+                 "rest_z": OBJECT_SPAWN_Z - TABLE_H},   # cube half-height
 }

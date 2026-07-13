@@ -23,6 +23,7 @@ as `model_fn` to bypass the network entirely.
 """
 
 import json
+import math
 import os
 import time
 import urllib.request
@@ -60,9 +61,13 @@ def openai_chat(messages, timeout=30.0):
 # Validation: a model decision must survive this to execute.
 # ---------------------------------------------------------------------------
 
-def validate_decision(decision, coord, zonemap):
+def validate_decision(decision, coord, zonemap, baskets=None):
     """Return (ok, target, subtask, reason). Mirrors what the rule guarantees
     structurally, so a valid model choice and a rule choice are interchangeable.
+    For a sorting task (task.dest is None) the decision must name a basket,
+    which becomes the effective destination; the validator checks the physics
+    of delivering there, NOT whether the basket is semantically right, since
+    semantic choice is exactly what the experiment measures.
     reason is a short string when ok is False, for the feedback re-prompt."""
     if decision is None:
         return False, None, None, "reply was not valid JSON"
@@ -85,27 +90,60 @@ def validate_decision(decision, coord, zonemap):
 
     p = coord.cell.scene[task.obj].data.root_pos_w[0]
     obj_xy = (float(p[0]), float(p[1]))
+
+    # Resolve the effective destination. Sorting tasks are born with
+    # dest=None and the model must name a basket; the basket's position
+    # becomes the destination the physics checks run against, and is also
+    # persisted onto the task so requeues keep the semantic choice.
+    dest = task.dest
+    dest_from_basket = False
+    basket = decision.get("basket")
+    if dest is None:
+        if not baskets:
+            return False, None, None, "task has no destination and no baskets exist"
+        if basket not in baskets:
+            return False, None, None, (f"task {tid} needs a basket choice; "
+                                       f"options: {sorted(baskets)}")
+        dest = tuple(baskets[basket]["pos"])
+        dest_from_basket = True
+        # NOTE: task.dest is deliberately NOT written here. It is persisted
+        # only on the success returns below. Writing it this early meant a
+        # basket named in a REJECTED decision stuck to the task: the retry
+        # could never change baskets, and a later rule fallback silently
+        # delivered to the model's rejected choice.
     pad = decision.get("via_pad")
     if pad in (None, "null"):
         if not (zonemap.reachable(arm, *obj_xy)
-                and zonemap.reachable(arm, *task.dest)):
+                and zonemap.reachable(arm, *dest)):
             return False, None, None, (f"arm {arm} cannot reach both the object "
                                        f"and destination; a handover pad is needed")
-        return True, task.dest, None, ""
+        task.dest = dest          # decision valid: NOW the choice may persist
+        if dest_from_basket:
+            task.dest_by = "model"
+        return True, dest, None, ""
 
     # handover route: arm must reach object + pad; some arm must finish from pad
     if pad not in C.EXCHANGE_PADS:
         return False, None, None, f"unknown pad {pad}"
     px, py = C.EXCHANGE_PADS[pad]["pos"]
+    if math.hypot(obj_xy[0] - px, obj_xy[1] - py) < C.PAD_SKIP_RADIUS:
+        return False, None, None, (f"the object is already at pad {pad}; "
+                                   f"a handover through it would move nothing."
+                                   f" Assign an arm that can deliver directly,"
+                                   f" or wait (task_id -1) for one to free up")
     if not (zonemap.reachable(arm, *obj_xy) and zonemap.reachable(arm, px, py)):
         return False, None, None, f"arm {arm} cannot reach object and pad {pad}"
     finisher = [a for a in C.ARMS if C.can_grasp(a, task.obj)
                 and zonemap.reachable(a, px, py)
-                and zonemap.reachable(a, *task.dest)]
+                and zonemap.reachable(a, *dest)]
     if not finisher:
         return False, None, None, f"no arm can finish from pad {pad} to the destination"
     from tasks import Task
     sub = Task(obj=task.obj, dest=(px, py))
+    sub.dest_by = "model"         # the model named this pad
+    task.dest = dest              # decision valid: NOW the choice may persist
+    if dest_from_basket:
+        task.dest_by = "model"
     return True, (px, py), sub, ""
 
 
@@ -119,44 +157,69 @@ class VLMAllocator:
     coordinator's per-task loop consistently. Falls back to the rule."""
 
     def __init__(self, coord_ref, engine, condition="A", model_fn=openai_chat,
-                 max_feedback=1, timeout=30.0):
+                 max_feedback=1, timeout=30.0, baskets=None,
+                 fallback_resolver=None):
         self.coord_ref = coord_ref          # set after Coordinator exists
         self.engine = engine
         self.condition = condition
         self.model_fn = model_fn
         self.max_feedback = max_feedback
         self.timeout = timeout
-        self._round = None                  # token identifying the current round
+        self.baskets = baskets              # sorting scenes: name -> {pos}
+        self.fallback_resolver = fallback_resolver  # task -> dest xy (oracle)
+        self._sig = None                    # (idle arms, ready task ids) at last consult
         self._cached = None                 # (task_id, arm, target, subtask)
         self.log = []                       # per-round outcome records
         self.stats = {"calls": 0, "valid_first": 0, "valid_after_feedback": 0,
-                      "fallback": 0, "noop": 0, "errors": 0}
+                      "fallback": 0, "noop": 0, "errors": 0,
+                      "rule_assigned": 0, "oracle_resolved": 0,
+                      "latency_ms_total": 0.0}
 
     def _consult(self, round_token):
         """Ask the model for one decision this round; validate with up to
         max_feedback corrective retries. Store the result (or None to signal
         fall-back-to-rule for this round)."""
         coord = self.coord_ref()
-        state = build_state(coord, self.engine, tick=round_token)
+        state = build_state(coord, self.engine, tick=round_token,
+                            baskets=self.baskets)
         image = None
         if self.condition == "B":
             image = grab_frame_b64(coord.cell.scene)
         messages = build_prompt(state, self.condition, image_b64=image)
 
         reason = None
+        latency_ms = 0.0                # summed over this round's attempts
         for attempt in range(self.max_feedback + 1):
             if reason is not None:          # feedback re-prompt
+                idle_now = [n for n, ag in coord.agents.items()
+                            if ag.state == "IDLE" and not ag.arm.disabled]
                 messages = messages + [
                     {"role": "assistant", "content": json.dumps(self._last_raw)},
                     {"role": "user",
                      "content": f"That choice was rejected: {reason}. "
-                                f"Choose again, obeying the reach and grasp limits."}]
+                                f"Idle arms right now: "
+                                f"{', '.join(idle_now) or 'none'}. "
+                                f"Choose again, obeying the reach and grasp "
+                                f"limits. If no valid assignment exists right "
+                                f"now, answer with task_id -1 and arm null; "
+                                f"waiting for a busy arm to free up is a "
+                                f"legitimate choice."}]
             try:
                 self.stats["calls"] += 1
+                t0 = time.time()
                 text = self.model_fn(messages, timeout=self.timeout)
+                dt = (time.time() - t0) * 1000.0
+                latency_ms += dt
+                self.stats["latency_ms_total"] = round(
+                    self.stats["latency_ms_total"] + dt, 1)
             except Exception as e:           # ANY model failure -> rule fallback
+                dt = (time.time() - t0) * 1000.0
+                latency_ms += dt
+                self.stats["latency_ms_total"] = round(
+                    self.stats["latency_ms_total"] + dt, 1)
                 self.stats["errors"] += 1
                 self.log.append({"round": round_token, "result": "error",
+                                 "latency_ms": round(latency_ms, 1),
                                  "detail": f"{type(e).__name__}: {str(e)[:100]}"})
                 self._cached = None
                 return
@@ -165,18 +228,26 @@ class VLMAllocator:
 
             if is_noop(decision):
                 self.stats["noop"] += 1
-                self.log.append({"round": round_token, "result": "noop"})
+                self.log.append({"round": round_token, "result": "noop",
+                                 "latency_ms": round(latency_ms, 1)})
                 self._cached = ("noop",)
                 return
 
-            ok, target, sub, why = validate_decision(decision, coord, self.zonemap)
+            ok, target, sub, why = validate_decision(decision, coord,
+                                                      self.zonemap, self.baskets)
             if ok:
+                task_obj = next((t for t in coord.pool
+                                 if t.id == decision["task_id"]), None)
                 key = "valid_first" if attempt == 0 else "valid_after_feedback"
                 self.stats[key] += 1
                 self.log.append({"round": round_token, "result": key,
                                  "task_id": decision["task_id"],
                                  "arm": decision["arm"],
+                                 "arm_by": "model",
+                                 "dest_by": (task_obj.dest_by if task_obj
+                                             is not None else None),
                                  "via_pad": decision.get("via_pad"),
+                                 "latency_ms": round(latency_ms, 1),
                                  "reason": decision.get("reason", "")})
                 self._cached = (decision["task_id"], decision["arm"], target, sub)
                 return
@@ -185,6 +256,7 @@ class VLMAllocator:
         # exhausted retries -> rule fallback for this round
         self.stats["fallback"] += 1
         self.log.append({"round": round_token, "result": "fallback",
+                         "latency_ms": round(latency_ms, 1),
                          "last_reason": reason})
         self._cached = None
 
@@ -192,22 +264,66 @@ class VLMAllocator:
     def __call__(self, task, obj_xy, idle_arms, zonemap):
         self.zonemap = zonemap
         coord = self.coord_ref()
-        # A new round is any tick where the cached decision has been consumed
-        # or the round token changed. The coordinator bumps _assign_round each
-        # tick; we consult once per round, lazily, on the first task it offers.
-        token = getattr(coord, "_assign_round", 0)
-        if token != self._round:
-            self._round = token
-            self._consult(token)
+        # Consult the model only when the decision-relevant state has changed:
+        # the set of idle arms and the set of ready (assignable) tasks. The
+        # round token alone would consult every tick, and a lingering
+        # idle-arm-plus-unassignable-task state then makes a synchronous
+        # network call per physics step, which is the observed 'hang'. With
+        # this gate, a stable state costs one call; any claim, completion,
+        # requeue, or arm status change alters the signature and re-consults.
+        done_ids = {t.id for t in coord.pool if t.done}
+        ready = frozenset(
+            t.id for t in coord.pool
+            if not t.done and not t.failed and not t.claimed
+            and (t.waiting_on is None or t.waiting_on in done_ids))
+        idle = frozenset(n for n, ag in coord.agents.items()
+                         if ag.state == "IDLE" and not ag.arm.disabled)
+        sig = (idle, ready)
+        if sig != self._sig:
+            self._sig = sig
+            self._consult(getattr(coord, "_assign_round", 0))
 
         if self._cached is None:             # model failed/declined -> rule
-            return rule_based_allocate(task, obj_xy, idle_arms, zonemap)
-        if self._cached[0] == "noop":        # model says nothing to assign
+            if task.dest is None and self.fallback_resolver is not None:
+                task.dest = self.fallback_resolver(task)
+                task.dest_by = "oracle"
+                self.stats["oracle_resolved"] += 1
+            arm, target, sub = rule_based_allocate(task, obj_xy, idle_arms,
+                                                   zonemap)
+            if sub is not None and task.dest is not None:
+                # Patient floor. The greedy rule never waits: if only busy
+                # arms can deliver directly, it invents a handover, which is
+                # how the observed extra hop (pad_ne -> center -> basket)
+                # arose after a model failure. As a SAFETY NET the rule may
+                # only (a) assign direct legs, or (b) build a handover when
+                # NO arm, idle or busy, could ever do the task directly.
+                # Otherwise it offers nothing and the task waits for the
+                # right arm. Same policy as the optimal allocator. The
+                # standalone rule baseline keeps its greedy character.
+                direct_ever = any(
+                    C.can_grasp(a, task.obj)
+                    and zonemap.reachable(a, *obj_xy)
+                    and zonemap.reachable(a, *task.dest)
+                    for a in C.ARMS)
+                if direct_ever:
+                    return None, None, None
+            if arm is not None:              # the rescue is never silent
+                self.stats["rule_assigned"] += 1
+                self.log.append({"round": getattr(coord, "_assign_round", 0),
+                                 "result": "rule_assigned",
+                                 "task_id": task.id, "arm": arm,
+                                 "arm_by": "rule",
+                                 "dest_by": task.dest_by})
+            return arm, target, sub
+        if self._cached[0] in ("noop", "consumed"):   # nothing (more) this round
             return None, None, None
 
         tid, arm, target, sub = self._cached
         if task.id == tid and arm in idle_arms:
-            self._cached = None              # consume: one assignment per round
+            # Consume with a sentinel, NOT None: None means 'model failed, use
+            # the rule', and reusing it here let the rule silently allocate
+            # every remaining task in the round with no log or fallback count.
+            self._cached = ("consumed",)
             return arm, target, sub
         # the model's chosen task is not this one; offer nothing for others,
         # so the round yields exactly the model's single decision

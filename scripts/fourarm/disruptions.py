@@ -70,7 +70,8 @@ def make_schedule(seed, profile):
 
 
 class DisruptionEngine:
-    def __init__(self, scene, arms, pool_names, seed, profile, device):
+    def __init__(self, scene, arms, pool_names, seed, profile, device,
+                 spawn_specs=None):
         self.scene = scene
         self.arms = arms
         self.device = device
@@ -79,11 +80,20 @@ class DisruptionEngine:
         self.applied_log = []
         self.parked = list(pool_names)
         self.active = []
+        # Optional per-object spawn pose: name -> {"z": ..., "rot": (w,x,y,z)}.
+        # Without it, the cube defaults apply. YCB objects NEED it: the old
+        # hardcoded identity rotation would flatten the upright-corrected
+        # assets (mustard, bowl, pitcher) back onto their sides, and the
+        # cube spawn height would bury tall objects' roots in the table.
+        self.spawn_specs = spawn_specs or {}
 
     def _teleport(self, obj_name, x, y):
         obj = self.scene[obj_name]
+        s = self.spawn_specs.get(obj_name)
+        z = (s["z"] if s else C.OBJECT_SPAWN_Z + 0.02)
+        q = (s.get("rot") if s else None) or (1.0, 0.0, 0.0, 0.0)
         pose = torch.tensor(
-            [[x, y, C.OBJECT_SPAWN_Z + 0.02, 1.0, 0.0, 0.0, 0.0]],
+            [[x, y, z, q[0], q[1], q[2], q[3]]],
             device=self.device, dtype=torch.float32,
         )
         obj.write_root_pose_to_sim(pose)

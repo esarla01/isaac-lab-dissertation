@@ -1,0 +1,305 @@
+{
+ "meta": {
+  "seed": 0,
+  "allocator": "vlm",
+  "condition": "A",
+  "prompt_version": "2026-07-12a",
+  "blocks": 8,
+  "started_utc": "2026-07-12T12:36:31Z"
+ },
+ "metrics": {
+  "makespan_ticks": 1240,
+  "blocked_ticks": {
+   "ur_w": 465,
+   "ur_e": 163,
+   "franka_s": 72,
+   "franka_n": 15
+  },
+  "blocked_ticks_total": 715,
+  "completed_legs": {
+   "ur_w": 3,
+   "ur_e": 3,
+   "franka_s": 2,
+   "franka_n": 1
+  },
+  "requeued": 0,
+  "tasks_done": 9,
+  "tasks_failed": 0,
+  "wait_ticks_mean": 245.88888888888889,
+  "wait_ticks_max": 706,
+  "sorted_correct": 8,
+  "sorted_total": 8
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "obj_00",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 246,
+   "wait_ticks": 0
+  },
+  {
+   "id": 1,
+   "object": "obj_01",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 262,
+   "wait_ticks": 0
+  },
+  {
+   "id": 2,
+   "object": "obj_02",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 468,
+   "wait_ticks": 0
+  },
+  {
+   "id": 3,
+   "object": "obj_03",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 263,
+   "done_tick": 527,
+   "wait_ticks": 263
+  },
+  {
+   "id": 4,
+   "object": "obj_04",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 706,
+   "done_tick": 1239,
+   "wait_ticks": 706
+  },
+  {
+   "id": 5,
+   "object": "obj_05",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 247,
+   "done_tick": 737,
+   "wait_ticks": 247
+  },
+  {
+   "id": 6,
+   "object": "obj_06",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 469,
+   "done_tick": 948,
+   "wait_ticks": 469
+  },
+  {
+   "id": 7,
+   "object": "obj_07",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 528,
+   "done_tick": 962,
+   "wait_ticks": 528
+  },
+  {
+   "id": 8,
+   "object": "obj_04",
+   "dest": [
+    -0.5,
+    -0.35
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 247,
+   "claim_tick": 247,
+   "done_tick": 705,
+   "wait_ticks": 0
+  }
+ ],
+ "events": [],
+ "allocator": {
+  "stats": {
+   "calls": 14,
+   "valid_first": 6,
+   "valid_after_feedback": 1,
+   "fallback": 2,
+   "noop": 1,
+   "errors": 0,
+   "rule_assigned": 2,
+   "oracle_resolved": 2,
+   "latency_ms_total": 45606.3
+  },
+  "log": [
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 0,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3166.4,
+    "reason": "ur_w can reach obj_00 and the red basket directly."
+   },
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 1,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3420.6,
+    "reason": "Object obj_01 is green and should go to basket_green, which ur_e can reach directly."
+   },
+   {
+    "round": 1,
+    "result": "fallback",
+    "latency_ms": 6446.9,
+    "last_reason": "arm ur_w is not idle"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "noop",
+    "latency_ms": 5845.6
+   },
+   {
+    "round": 248,
+    "result": "valid_after_feedback",
+    "task_id": 4,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": "pad_sw",
+    "latency_ms": 6277.4,
+    "reason": "ur_w can reach obj_04 and the red basket via pad_sw, which is accessible to both arms."
+   },
+   {
+    "round": 248,
+    "result": "fallback",
+    "latency_ms": 5916.4,
+    "last_reason": "arm franka_n cannot reach object and pad pad_se"
+   },
+   {
+    "round": 248,
+    "result": "rule_assigned",
+    "task_id": 5,
+    "arm": "franka_n",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 264,
+    "result": "valid_first",
+    "task_id": 3,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4910.4,
+    "reason": "ur_e can reach obj_03 and the yellow basket in the center zone."
+   },
+   {
+    "round": 470,
+    "result": "valid_first",
+    "task_id": 6,
+    "arm": "franka_s",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3381.9,
+    "reason": "franka_s can reach obj_06 and the blue basket in the center zone."
+   },
+   {
+    "round": 529,
+    "result": "valid_first",
+    "task_id": 7,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 2922.1,
+    "reason": "ur_e can reach obj_07 and the yellow basket directly."
+   },
+   {
+    "round": 707,
+    "result": "valid_first",
+    "task_id": 4,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3318.6,
+    "reason": "ur_w can directly pick obj_04 from pad_sw and place it at its destination in nw zone."
+   }
+  ]
+ }
+}

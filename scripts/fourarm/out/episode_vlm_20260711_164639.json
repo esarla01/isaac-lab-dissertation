@@ -1,0 +1,312 @@
+{
+ "meta": {
+  "seed": 0,
+  "allocator": "vlm",
+  "condition": "A",
+  "blocks": 8,
+  "started_utc": "2026-07-11T16:46:39Z"
+ },
+ "metrics": {
+  "makespan_ticks": 1504,
+  "blocked_ticks": {
+   "ur_w": 222,
+   "ur_e": 166,
+   "franka_s": 0,
+   "franka_n": 312
+  },
+  "blocked_ticks_total": 700,
+  "completed_legs": {
+   "ur_w": 2,
+   "ur_e": 4,
+   "franka_s": 2,
+   "franka_n": 2
+  },
+  "requeued": 0,
+  "tasks_done": 10,
+  "tasks_failed": 0,
+  "wait_ticks_mean": 267.3,
+  "wait_ticks_max": 1210,
+  "sorted_correct": 8,
+  "sorted_total": 8
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "obj_00",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 246,
+   "wait_ticks": 0
+  },
+  {
+   "id": 1,
+   "object": "obj_01",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 262,
+   "wait_ticks": 0
+  },
+  {
+   "id": 2,
+   "object": "obj_02",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 468,
+   "wait_ticks": 0
+  },
+  {
+   "id": 3,
+   "object": "obj_03",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1210,
+   "done_tick": 1503,
+   "wait_ticks": 1210
+  },
+  {
+   "id": 4,
+   "object": "obj_04",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 247,
+   "done_tick": 755,
+   "wait_ticks": 247
+  },
+  {
+   "id": 5,
+   "object": "obj_05",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 263,
+   "done_tick": 483,
+   "wait_ticks": 263
+  },
+  {
+   "id": 6,
+   "object": "obj_06",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 469,
+   "done_tick": 893,
+   "wait_ticks": 469
+  },
+  {
+   "id": 7,
+   "object": "obj_07",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 484,
+   "done_tick": 921,
+   "wait_ticks": 484
+  },
+  {
+   "id": 8,
+   "object": "obj_03",
+   "dest": [
+    0.5,
+    0.35
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 806,
+   "wait_ticks": 0
+  },
+  {
+   "id": 9,
+   "object": "obj_03",
+   "dest": [
+    0.5,
+    0.35
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 807,
+   "claim_tick": 807,
+   "done_tick": 1209,
+   "wait_ticks": 0
+  }
+ ],
+ "events": [],
+ "allocator": {
+  "stats": {
+   "calls": 13,
+   "valid_first": 7,
+   "valid_after_feedback": 2,
+   "fallback": 1,
+   "noop": 0,
+   "errors": 0,
+   "rule_assigned": 1,
+   "oracle_resolved": 1
+  },
+  "log": [
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 0,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "The red object obj_00 is in the nw zone and can be picked by ur_w and placed in basket_red."
+   },
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 1,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "The green object obj_01 can be picked by ur_e and placed in basket_green, which is within reach."
+   },
+   {
+    "round": 1,
+    "result": "fallback",
+    "last_reason": "arm ur_w is not idle"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "valid_after_feedback",
+    "task_id": 3,
+    "arm": "franka_n",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": "pad_ne",
+    "reason": "franka_n can reach obj_03 and the yellow basket via pad_ne for handover."
+   },
+   {
+    "round": 248,
+    "result": "valid_first",
+    "task_id": 4,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "The red object obj_04 can be placed in basket_red by ur_w which is idle and within reach."
+   },
+   {
+    "round": 264,
+    "result": "valid_first",
+    "task_id": 5,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "Task 5 for green object obj_05 can be assigned to ur_e, which can reach both the object and the green basket."
+   },
+   {
+    "round": 470,
+    "result": "valid_first",
+    "task_id": 6,
+    "arm": "franka_s",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "franka_s can reach obj_06 and basket_blue in the center zone."
+   },
+   {
+    "round": 485,
+    "result": "valid_first",
+    "task_id": 7,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "obj_07 is yellow and should go to basket_yellow, which ur_e can reach directly."
+   },
+   {
+    "round": 808,
+    "result": "valid_after_feedback",
+    "task_id": 3,
+    "arm": "franka_n",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": "pad_ne",
+    "reason": "franka_n can reach obj_03 and the destination via pad_ne since it's accessible to both arms."
+   },
+   {
+    "round": 1211,
+    "result": "valid_first",
+    "task_id": 3,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "reason": "UR_E can reach both obj_03 and its destination in the SE zone."
+   }
+  ]
+ }
+}

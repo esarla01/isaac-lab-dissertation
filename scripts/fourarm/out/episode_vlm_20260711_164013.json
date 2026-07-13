@@ -1,0 +1,339 @@
+{
+ "meta": {
+  "seed": 0,
+  "allocator": "vlm",
+  "condition": "A",
+  "blocks": 8,
+  "started_utc": "2026-07-11T16:40:13Z"
+ },
+ "metrics": {
+  "makespan_ticks": 1836,
+  "blocked_ticks": {
+   "ur_w": 222,
+   "ur_e": 179,
+   "franka_s": 465,
+   "franka_n": 618
+  },
+  "blocked_ticks_total": 1484,
+  "completed_legs": {
+   "ur_w": 2,
+   "ur_e": 4,
+   "franka_s": 2,
+   "franka_n": 2
+  },
+  "requeued": 0,
+  "tasks_done": 10,
+  "tasks_failed": 0,
+  "wait_ticks_mean": 300.5,
+  "wait_ticks_max": 1542,
+  "sorted_correct": 8,
+  "sorted_total": 8
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "obj_00",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 246,
+   "wait_ticks": 0
+  },
+  {
+   "id": 1,
+   "object": "obj_01",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 262,
+   "wait_ticks": 0
+  },
+  {
+   "id": 2,
+   "object": "obj_02",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 468,
+   "wait_ticks": 0
+  },
+  {
+   "id": 3,
+   "object": "obj_03",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1542,
+   "done_tick": 1835,
+   "wait_ticks": 1542
+  },
+  {
+   "id": 4,
+   "object": "obj_04",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 247,
+   "done_tick": 755,
+   "wait_ticks": 247
+  },
+  {
+   "id": 5,
+   "object": "obj_05",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 263,
+   "done_tick": 483,
+   "wait_ticks": 263
+  },
+  {
+   "id": 6,
+   "object": "obj_06",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 469,
+   "done_tick": 1332,
+   "wait_ticks": 469
+  },
+  {
+   "id": 7,
+   "object": "obj_07",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 484,
+   "done_tick": 934,
+   "wait_ticks": 484
+  },
+  {
+   "id": 8,
+   "object": "obj_03",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 662,
+   "wait_ticks": 0
+  },
+  {
+   "id": 9,
+   "object": "obj_03",
+   "dest": [
+    0.5,
+    0.35
+   ],
+   "dest_by": "rule",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 663,
+   "claim_tick": 663,
+   "done_tick": 1541,
+   "wait_ticks": 0
+  }
+ ],
+ "events": [],
+ "allocator": {
+  "stats": {
+   "calls": 10,
+   "valid_first": 0,
+   "valid_after_feedback": 0,
+   "fallback": 0,
+   "noop": 0,
+   "errors": 10,
+   "rule_assigned": 10,
+   "oracle_resolved": 8
+  },
+  "log": [
+   {
+    "round": 1,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 0,
+    "arm": "ur_w",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 1,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 3,
+    "arm": "franka_n",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 248,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 248,
+    "result": "rule_assigned",
+    "task_id": 4,
+    "arm": "ur_w",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 264,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 264,
+    "result": "rule_assigned",
+    "task_id": 5,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 470,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 470,
+    "result": "rule_assigned",
+    "task_id": 6,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 485,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 485,
+    "result": "rule_assigned",
+    "task_id": 7,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 664,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 664,
+    "result": "rule_assigned",
+    "task_id": 3,
+    "arm": "franka_n",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1543,
+    "result": "error",
+    "detail": "KeyError: 'QWEN_ENDPOINT'"
+   },
+   {
+    "round": 1543,
+    "result": "rule_assigned",
+    "task_id": 3,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   }
+  ]
+ }
+}

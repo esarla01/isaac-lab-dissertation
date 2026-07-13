@@ -16,6 +16,7 @@ adds the model behind the allocator interface.
 import base64
 import io
 import json
+import math
 
 import numpy as np
 
@@ -27,7 +28,18 @@ from locks import zone_of
 # State assembly (ground truth, condition A).
 # ---------------------------------------------------------------------------
 
-def build_state(coord, engine, tick):
+def pad_at(x, y):
+    """Name of the exchange pad at (x, y), or None. Stated explicitly in
+    the object state because deriving it requires matching coordinates
+    across the JSON, which the model demonstrably fails at (it repeatedly
+    re-proposed handovers for objects already sitting on the pad)."""
+    for pad, spec in C.EXCHANGE_PADS.items():
+        px, py = spec["pos"]
+        if math.hypot(x - px, y - py) < C.PAD_SKIP_RADIUS:
+            return pad
+    return None
+
+def build_state(coord, engine, tick, baskets=None):
     """Full ground-truth cell state as a JSON-ready dict."""
     scene = coord.cell.scene
     arms = []
@@ -59,6 +71,7 @@ def build_state(coord, engine, tick):
             "color": C.OBJECT_CATEGORIES[idx % len(C.OBJECT_CATEGORIES)],
             "xy": [round(float(p[0]), 2), round(float(p[1]), 2)],
             "zone": zone_of(float(p[0]), float(p[1])),
+            "at_pad": pad_at(float(p[0]), float(p[1])),
             "grasp_m": spec["grasp_m"],
             "mass_kg": spec["mass_kg"],
             "carried_by": carried.get(obj_name),
@@ -82,8 +95,8 @@ def build_state(coord, engine, tick):
     actionable = [t for t in coord.pool if not t.done and not t.failed]
     tasks = [{
         "id": t.id, "object": t.obj,
-        "dest_xy": [round(v, 2) for v in t.dest],
-        "dest_zone": zone_of(*t.dest),
+        "dest_xy": ([round(v, 2) for v in t.dest] if t.dest is not None else None),
+        "dest_zone": (zone_of(*t.dest) if t.dest is not None else "unassigned"),
         "status": task_status(t), "attempts": t.attempts,
     } for t in actionable]
     completed_count = sum(1 for t in coord.pool if t.done)
@@ -104,6 +117,8 @@ def build_state(coord, engine, tick):
         "arms": arms,
         "objects": objects,
         "tasks": tasks,
+        "baskets": ({name: {"xy": list(spec["pos"])}
+                     for name, spec in baskets.items()} if baskets else None),
         "tasks_completed": completed_count,
         "tasks_failed": failed_count,
         "zone_locks": dict(coord.locks.holder),
@@ -133,6 +148,11 @@ def grab_frame_b64(scene, camera="table_cam"):
 # Prompt construction.
 # ---------------------------------------------------------------------------
 
+# Bumped on ANY wording change to the prompts below or the feedback
+# re-prompt in vlm_allocator. Recorded in every episode JSON so runs are
+# attributable to an exact prompt. Freeze this before experiments.
+PROMPT_VERSION = "2026-07-12a"
+
 SYSTEM_PROMPT = """You are the task allocator for a four-arm robotic cell.
 
 The cell: a {tx} x {ty} m table, world origin at its centre, x east, y north.
@@ -143,7 +163,10 @@ transported to destinations. An arm can only do a task if BOTH the object
 and the destination are within its reach, AND the object fits within its
 grasp size and payload limits; large or heavy objects are UR-only. If no single
 arm can, route via an exchange pad reachable from both sides and answer with
-the pad leg. Zones (center disc r={cr} m plus quadrants nw/ne/sw/se) are
+the pad leg. An object whose "at_pad" field names a pad has ALREADY completed
+its handover leg and is waiting on that pad: never route it via any pad
+again; assign an arm that can deliver it directly to the destination, or
+wait (task_id -1) until one is idle. Zones (center disc r={cr} m plus quadrants nw/ne/sw/se) are
 mutually exclusive workspaces; prefer allocations that avoid making arms
 queue for the same zone. Disabled arms cannot move and their bodies block
 the space where they froze. Tasks marked in_progress or waiting are already
@@ -151,8 +174,16 @@ being handled: never reassign them. Choose only among queued tasks for an
 idle arm. If no queued task can be assigned to any idle arm right now,
 answer with task_id -1 and arm null.
 
+SORTING TASKS: a task whose dest_xy is null has no destination yet. YOU
+choose it: pick the basket where this object belongs so that objects of the
+same kind end up together (the state lists "baskets" with their positions;
+match the object's colour or type to the right basket). For such a task,
+include "basket": "<basket name>" in your reply. The chosen arm must be able
+to reach both the object and that basket.
+
 Answer ONLY with JSON, no prose:
 {{"task_id": <int>, "arm": "<arm name>", "via_pad": "<pad name or null>",
+  "basket": "<basket name, or null if the task already has a destination>",
   "reason": "<one short sentence>"}}"""
 
 
@@ -163,9 +194,17 @@ def system_prompt():
 
 def build_prompt(state, condition, image_b64=None):
     """Messages list (OpenAI chat format) for condition 'A' or 'B'."""
+    # The arm states are already in the JSON, but restating the idle set in
+    # the instruction line makes it salient: observed first-attempt errors
+    # were overwhelmingly picks of busy arms whose busy status was present
+    # in the state yet under-attended (same rationale as EMOS's resumes).
+    idle = [a["name"] for a in state["arms"]
+            if a["state"] == "IDLE" and not a["disabled"]]
+    ask = ("\nIdle arms right now: " + (", ".join(idle) or "none") +
+           ".\nAllocate the most urgent QUEUED task to ONE of these idle "
+           "arms, or answer task_id -1 if none can be assigned now.")
     if condition == "A":
-        user_text = ("Cell state:\n" + json.dumps(state, indent=1) +
-                     "\nAllocate the most urgent QUEUED task to an idle arm, or task_id -1 if none can be assigned now.")
+        user_text = "Cell state:\n" + json.dumps(state, indent=1) + ask
         content = [{"type": "text", "text": user_text}]
     else:
         minimal = {
@@ -179,8 +218,7 @@ def build_prompt(state, condition, image_b64=None):
         user_text = ("The image is the overhead view of the table "
                      "(top of image is north/+y, right is east/+x). "
                      "Object positions must be read from the image.\n"
-                     "Known state:\n" + json.dumps(minimal, indent=1) +
-                     "\nAllocate the most urgent QUEUED task to an idle arm, or task_id -1 if none can be assigned now.")
+                     "Known state:\n" + json.dumps(minimal, indent=1) + ask)
         content = [
             {"type": "image_url",
              "image_url": {"url": f"data:image/png;base64,{image_b64}"}},

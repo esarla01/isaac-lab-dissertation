@@ -150,13 +150,18 @@ class Arm:
         self._carried = (obj_name, obj)
         return True
 
-    def detach(self, place_xy=None):
+    def detach(self, place_xy=None, place_z=None):
         """Release the carried object. With place_xy given (a deliberate
         placement), the object is first SET DOWN kinematically: written to
         rest on the table at that point with zero velocity, then unpinned.
         This mirrors the kinematic grasp and prevents the ejection artifact
         where stall-accepted vertical error left the pinned object
         interpenetrating the table, so PhysX fired it sideways on release.
+        place_z is the object's true resting ROOT height (YCB objects rest
+        at per-object heights, measured by the probe); omitted, it falls
+        back to the cube's resting height, so all existing callers are
+        unchanged. A wrong height re-creates the ejection artifact: a soup
+        can set down at cube height starts 4 mm inside the table.
         Without place_xy (aborts, D3 drops) the object is released wherever
         it hangs and falls naturally, which is the intended drop behaviour."""
         name = self._carried[0] if self._carried else None
@@ -165,7 +170,8 @@ class Arm:
             pose = torch.zeros((1, 7), device=self.device)
             pose[:, 0] = float(place_xy[0])
             pose[:, 1] = float(place_xy[1])
-            pose[:, 2] = C.OBJECT_SPAWN_Z + 0.003
+            pose[:, 2] = (float(place_z) if place_z is not None
+                          else C.OBJECT_SPAWN_Z + 0.003)
             pose[:, 3] = 1.0
             obj.write_root_pose_to_sim(pose)
             obj.write_root_velocity_to_sim(torch.zeros((1, 6), device=self.device))

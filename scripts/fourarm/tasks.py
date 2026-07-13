@@ -34,13 +34,18 @@ _ids = itertools.count()
 @dataclass
 class Task:
     obj: str                            # scene object name
-    dest: tuple                         # (x, y) destination on the table
+    dest: tuple | None                  # (x, y), or None: allocator chooses the basket
     id: int = field(default_factory=lambda: next(_ids))
     waiting_on: int | None = None       # parked until this task id completes
     claimed: bool = False               # currently executed by some arm
     done: bool = False
     attempts: int = 0                   # aborts so far
     failed: bool = False                # gave up after MAX_TASK_ATTEMPTS
+    # provenance and lifecycle (episode logger / results tables)
+    dest_by: str | None = None          # 'given' | 'model' | 'oracle'
+    submit_tick: int | None = None
+    claim_tick: int | None = None       # first claim only
+    done_tick: int | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -48,6 +53,8 @@ class Task:
 # ---------------------------------------------------------------------------
 
 def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
+    if task.dest is None:
+        return None, None, None         # cannot place without a destination
     """Return (arm_name, target_xy, subtask_or_None).
 
     Direct if some idle arm reaches both object and destination (nearest
@@ -68,6 +75,8 @@ def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
     # (idle or not) that also reaches the destination.
     for pad, spec in C.EXCHANGE_PADS.items():
         px, py = spec["pos"]
+        if math.hypot(obj_xy[0] - px, obj_xy[1] - py) < C.PAD_SKIP_RADIUS:
+            continue                   # object is already on this pad
         first = [a for a in capable
                  if zonemap.reachable(a, *obj_xy) and zonemap.reachable(a, px, py)]
         second = [a for a in C.ARMS if C.can_grasp(a, task.obj)
@@ -99,6 +108,8 @@ class ArmAgent:
     # ------------------------------------------------------------- claims --
     def claim(self, task, target):
         task.claimed = True
+        if task.claim_tick is None:
+            task.claim_tick = self.m.makespan_ticks
         self.task = task
         self.target = target
         self.state = "TO_PICK"
@@ -182,12 +193,22 @@ class ArmAgent:
             self.arm.clear_goal()
             self.state, self._timer = "LOWER", 0
 
+    def _rest_z(self):
+        """The carried object's true resting ROOT height on the table,
+        from OBJECT_SPECS (measured for YCB objects; the default equals
+        the cube's half-height, so cube behaviour is unchanged)."""
+        spec = C.OBJECT_SPECS.get(self.task.obj, C.OBJECT_SPECS["_default"])
+        return C.TABLE_H + spec.get("rest_z",
+                                    C.OBJECT_SPAWN_Z - C.TABLE_H)
+
     def _lower(self):
         tx, ty = self.target
-        self.arm.set_goal(tx, ty, C.OBJECT_SPAWN_Z + C.HANG + C.PLACE_CLEARANCE)
+        rz = self._rest_z()
+        self.arm.set_goal(tx, ty, rz + C.HANG + C.PLACE_CLEARANCE)
         if self._arrived():
             self.arm.clear_goal()
-            self.arm.detach(place_xy=self.target)   # kinematic set-down
+            self.arm.detach(place_xy=self.target,     # kinematic set-down
+                            place_z=rz + 0.003)       # at the TRUE height
             self.state, self._timer = "RELEASE", 0
 
     def _release(self):
@@ -212,6 +233,7 @@ class ArmAgent:
             self.locks.release_all(self.arm.name)
             if self.task is not None:
                 self.task.done = True
+                self.task.done_tick = self.m.makespan_ticks
                 self.m.completed[self.arm.name] += 1
                 self.task = None
             self.arm.tuck()
@@ -224,6 +246,12 @@ class ArmAgent:
         an aborting arm never becomes a surprise obstacle inside a zone it
         nominally freed. A disabled arm cannot move, so it releases
         immediately; being an obstacle is exactly what D3 is meant to test."""
+        err = self.arm.error()
+        print(f"[coord] abort: arm={self.arm.name} "
+              f"task={self.task.id if self.task else None} "
+              f"obj={self.task.obj if self.task else None} "
+              f"state={self.state} timer={self._timer} "
+              f"err={f'{err:.3f}' if err is not None else 'n/a'}", flush=True)
         self.arm.detach()
         self.arm.clear_goal()
         if self.task is not None:
@@ -276,6 +304,9 @@ class Coordinator:
 
     def submit(self, obj, dest):
         t = Task(obj=obj, dest=dest)
+        t.submit_tick = self.m.makespan_ticks
+        if dest is not None:
+            t.dest_by = "given"
         self.pool.append(t)
         return t
 
@@ -290,11 +321,31 @@ class Coordinator:
         if not idle:
             return
         done_ids = {t.id for t in self.pool if t.done}
+        failed_ids = {t.id for t in self.pool if t.failed}
         for task in list(self.pool):
             if task.done or task.claimed or task.failed:
                 continue
-            if task.waiting_on is not None and task.waiting_on not in done_ids:
-                continue
+            if task.waiting_on is not None:
+                if task.waiting_on in failed_ids:
+                    # The handover leg this task was waiting for has FAILED.
+                    # Without this, the parent waits forever on a task that
+                    # can never complete and the episode never terminates
+                    # (observed: clamp parent hung 20000+ ticks after its
+                    # pad leg failed). Propagate the failure loudly.
+                    task.failed = True
+                    task.waiting_on = None
+                    print(f"[coord] task {task.id} FAILED: its handover leg "
+                          f"failed", flush=True)
+                    continue
+                if task.waiting_on not in done_ids:
+                    continue
+                # Predecessor finished: clear the dependency so this is an
+                # ordinary queued task again. Leaving it set made the state
+                # builder label it 'waiting' (so the model correctly refused
+                # to assign it) and made the Layer 4 validator reject it as
+                # 'already being handled', so a post-handover parent could
+                # never be assigned in vlm mode and the run stalled forever.
+                task.waiting_on = None
             ox, oy, _ = (lambda p: (float(p[0]), float(p[1]), float(p[2])))(
                 self.cell.scene[task.obj].data.root_pos_w[0])
             arm, target, sub = self.allocate(task, (ox, oy), idle, self.zonemap)
@@ -303,8 +354,9 @@ class Coordinator:
                     self._warned.add(task.id)
                     can_obj = [a for a in C.ARMS
                                if self.zonemap.reachable(a, ox, oy)]
-                    can_dst = [a for a in C.ARMS
-                               if self.zonemap.reachable(a, *task.dest)]
+                    can_dst = ([a for a in C.ARMS
+                                if self.zonemap.reachable(a, *task.dest)]
+                               if task.dest is not None else "unassigned")
                     print(f"[coord] task {task.id} not allocatable now: "
                           f"obj({ox:.2f},{oy:.2f}) reachable by {can_obj}, "
                           f"dest{task.dest} reachable by {can_dst}, "
@@ -312,6 +364,9 @@ class Coordinator:
                 continue
             if sub is not None:            # handover: run the pad leg first
                 task.waiting_on = sub.id
+                sub.submit_tick = self.m.makespan_ticks
+                if sub.dest_by is None:
+                    sub.dest_by = "rule"   # pad picked by the rule's search
                 self.pool.append(sub)
                 self.agents[arm].claim(sub, sub.dest)
             else:

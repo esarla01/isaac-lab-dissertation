@@ -1,0 +1,50 @@
+cat: '/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor': No such file or directory
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /workspace/isaaclab/apps/isaaclab.python.headless.kit
+Loading user config located at: '/isaac-sim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: /isaac-sim/kit/logs/Kit/Isaac-Sim/5.1/kit_20260709_180957.log
+2026-07-09T18:09:58Z [608ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-07-09T18:09:58Z [956ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-07-09T18:09:59Z [1,472ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-07-09T18:09:59Z [1,486ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-07-09T18:10:04Z [6,861ms] [Warning] [carb.cudainterop.plugin] CUDA_VISIBLE_DEVICES environment variable is set.
+2026-07-09T18:10:04Z [6,861ms] [Warning] [carb.cudainterop.plugin] Note CUDA device enumeration and Omniverse device enumeration are different.
+2026-07-09T18:10:04Z [6,861ms] [Warning] [carb.cudainterop.plugin] Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.159.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA L40S                      | Yes: 0 |     | 46068   MB | 10de      | 0          |
+|     |                                  |        |     |            | 26b9      | 6169636a.. |
+|     |                                  |        |     |            | 34        |            |
+|=============================================================================================|
+| OS: 24.04.2 LTS (Noble Numbat) ubuntu, Version: 24.04.2, Kernel: 6.8.0-1057-aws
+| Processor: AMD EPYC 7R13 Processor
+| Cores: 8 | Logical Cores: 16
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 127095 | Free Memory: 123105
+| Total Page/Swap (MB): 0 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-07-09T18:10:05Z [7,459ms] [Warning] [gpu.foundation.plugin] ECC is enabled on physical device 0
+2026-07-09T18:10:05Z [7,460ms] [Warning] [gpu.foundation.plugin] PCIe link width current (8) and maximum (16) for device 0 don't match.
+2026-07-09T18:10:08Z [10,435ms] [Warning] [omni.physx.plugin] Detected an articulation at /World/envs/env_0/ur_e with more than 4 velocity iterations being added to a TGS scene.The related behavior changed recently, please consult the changelog. This warning will only print once.
+Traceback (most recent call last):
+  File "/workspace/isaac-lab-dissertation/scripts/fourarm/run_state_tracer.py", line 83, in <module>
+    main()
+  File "/workspace/isaac-lab-dissertation/scripts/fourarm/run_state_tracer.py", line 39, in main
+    sim.reset()
+  File "/workspace/isaaclab/source/isaaclab/isaaclab/sim/simulation_context.py", line 504, in reset
+    self.render()
+  File "/workspace/isaaclab/source/isaaclab/isaaclab/sim/simulation_context.py", line 567, in render
+    raise exception_to_raise
+  File "/workspace/isaaclab/source/isaaclab/isaaclab/sensors/sensor_base.py", line 302, in _initialize_callback
+    self._initialize_impl()
+  File "/workspace/isaaclab/source/isaaclab/isaaclab/sensors/camera/tiled_camera.py", line 151, in _initialize_impl
+    raise RuntimeError(
+RuntimeError: A camera was spawned without the --enable_cameras flag. Please use --enable_cameras to enable rendering.
+2026-07-09T18:10:08Z [10,735ms] [Warning] [omni.physx.plugin] USD stage detach not called, holding a loose ptr to a stage!
+2026-07-09T18:10:09Z [11,292ms] [Warning] [carb] Recursive unloadAllPlugins() detected!

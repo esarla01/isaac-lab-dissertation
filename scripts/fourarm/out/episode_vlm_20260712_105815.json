@@ -1,0 +1,312 @@
+{
+ "meta": {
+  "seed": 0,
+  "allocator": "vlm",
+  "condition": "A",
+  "prompt_version": "2026-07-11a",
+  "blocks": 8,
+  "started_utc": "2026-07-12T10:58:15Z"
+ },
+ "metrics": {
+  "makespan_ticks": 1208,
+  "blocked_ticks": {
+   "ur_w": 222,
+   "ur_e": 166,
+   "franka_s": 0,
+   "franka_n": 312
+  },
+  "blocked_ticks_total": 700,
+  "completed_legs": {
+   "ur_w": 2,
+   "ur_e": 4,
+   "franka_s": 2,
+   "franka_n": 1
+  },
+  "requeued": 0,
+  "tasks_done": 9,
+  "tasks_failed": 0,
+  "wait_ticks_mean": 265.0,
+  "wait_ticks_max": 922,
+  "sorted_correct": 8,
+  "sorted_total": 8
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "obj_00",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 246,
+   "wait_ticks": 0
+  },
+  {
+   "id": 1,
+   "object": "obj_01",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 262,
+   "wait_ticks": 0
+  },
+  {
+   "id": 2,
+   "object": "obj_02",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 468,
+   "wait_ticks": 0
+  },
+  {
+   "id": 3,
+   "object": "obj_03",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 922,
+   "done_tick": 1207,
+   "wait_ticks": 922
+  },
+  {
+   "id": 4,
+   "object": "obj_04",
+   "dest": [
+    -0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 247,
+   "done_tick": 755,
+   "wait_ticks": 247
+  },
+  {
+   "id": 5,
+   "object": "obj_05",
+   "dest": [
+    0.55,
+    0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 263,
+   "done_tick": 483,
+   "wait_ticks": 263
+  },
+  {
+   "id": 6,
+   "object": "obj_06",
+   "dest": [
+    -0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 469,
+   "done_tick": 893,
+   "wait_ticks": 469
+  },
+  {
+   "id": 7,
+   "object": "obj_07",
+   "dest": [
+    0.55,
+    -0.5
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 484,
+   "done_tick": 921,
+   "wait_ticks": 484
+  },
+  {
+   "id": 8,
+   "object": "obj_03",
+   "dest": [
+    0.5,
+    0.35
+   ],
+   "dest_by": "model",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 806,
+   "wait_ticks": 0
+  }
+ ],
+ "events": [],
+ "allocator": {
+  "stats": {
+   "calls": 16,
+   "valid_first": 6,
+   "valid_after_feedback": 1,
+   "fallback": 4,
+   "noop": 0,
+   "errors": 0,
+   "rule_assigned": 2,
+   "oracle_resolved": 1,
+   "latency_ms_total": 52329.1
+  },
+  "log": [
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 0,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3642.9,
+    "reason": "The red object obj_00 is in the nw zone and can be picked by ur_w, which can reach both the object and the basket_red."
+   },
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 1,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3503.4,
+    "reason": "Task 1 involves a green object that should go to the green basket, and ur_e can reach both the object and the basket."
+   },
+   {
+    "round": 1,
+    "result": "fallback",
+    "latency_ms": 6327.1,
+    "last_reason": "arm ur_w is not idle"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "valid_after_feedback",
+    "task_id": 3,
+    "arm": "franka_n",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": "pad_ne",
+    "latency_ms": 7647.8,
+    "reason": "franka_n can reach obj_03 and the yellow basket via pad_ne for handover."
+   },
+   {
+    "round": 248,
+    "result": "valid_first",
+    "task_id": 4,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3121.7,
+    "reason": "ur_w can reach obj_04 and the red basket in the sw zone."
+   },
+   {
+    "round": 264,
+    "result": "valid_first",
+    "task_id": 5,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3124.9,
+    "reason": "ur_e can reach obj_05 and the green basket in the ne zone."
+   },
+   {
+    "round": 470,
+    "result": "valid_first",
+    "task_id": 6,
+    "arm": "franka_s",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3286.5,
+    "reason": "franka_s can reach obj_06 and the blue basket in the center zone."
+   },
+   {
+    "round": 485,
+    "result": "valid_first",
+    "task_id": 7,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 2931.1,
+    "reason": "ur_e can reach obj_07 and the yellow basket in the center zone."
+   },
+   {
+    "round": 808,
+    "result": "fallback",
+    "latency_ms": 7048.6,
+    "last_reason": "the object is already at pad pad_ne; a handover through it would move nothing. Assign an arm that can deliver directly, or wait (task_id -1) for one to free up"
+   },
+   {
+    "round": 895,
+    "result": "fallback",
+    "latency_ms": 5971.6,
+    "last_reason": "the object is already at pad pad_ne; a handover through it would move nothing. Assign an arm that can deliver directly, or wait (task_id -1) for one to free up"
+   },
+   {
+    "round": 923,
+    "result": "fallback",
+    "latency_ms": 5723.5,
+    "last_reason": "the object is already at pad pad_ne; a handover through it would move nothing. Assign an arm that can deliver directly, or wait (task_id -1) for one to free up"
+   },
+   {
+    "round": 923,
+    "result": "rule_assigned",
+    "task_id": 3,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "model"
+   }
+  ]
+ }
+}
