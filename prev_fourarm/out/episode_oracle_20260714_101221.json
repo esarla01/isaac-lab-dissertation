@@ -1,0 +1,804 @@
+{
+ "meta": {
+  "seed": 0,
+  "layout": "designed",
+  "allocator": "oracle",
+  "condition": null,
+  "prompt_version": "2026-07-13a",
+  "scene": "ycb",
+  "objects": 11,
+  "started_utc": "2026-07-14T10:12:21Z"
+ },
+ "metrics": {
+  "makespan_ticks": 4175,
+  "blocked_ticks": {
+   "ur_w": 492,
+   "ur_e": 111,
+   "franka_s": 0,
+   "franka_n": 11
+  },
+  "blocked_ticks_total": 614,
+  "completed_legs": {
+   "ur_w": 7,
+   "ur_e": 5,
+   "franka_s": 0,
+   "franka_n": 2
+  },
+  "requeued": 1,
+  "tasks_done": 14,
+  "tasks_failed": 0,
+  "wait_ticks_mean": 1015.2857142857143,
+  "wait_ticks_max": 3890,
+  "sorted_correct": 8,
+  "sorted_total": 11,
+  "min_arm_distance_m": {
+   "ur_w|ur_e": 0.162,
+   "ur_w|franka_s": 0.219,
+   "ur_w|franka_n": 0.361,
+   "ur_e|franka_s": 0.213,
+   "ur_e|franka_n": 0.352,
+   "franka_s|franka_n": 0.337
+  }
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "ycb_soup_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 244,
+   "wait_ticks": 0
+  },
+  {
+   "id": 1,
+   "object": "ycb_banana",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 594,
+   "wait_ticks": 0
+  },
+  {
+   "id": 2,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 1,
+   "submit_tick": 0,
+   "claim_tick": 595,
+   "done_tick": 3502,
+   "wait_ticks": 595
+  },
+  {
+   "id": 3,
+   "object": "ycb_meat_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 245,
+   "done_tick": 778,
+   "wait_ticks": 245
+  },
+  {
+   "id": 4,
+   "object": "ycb_mustard",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 3503,
+   "done_tick": 3789,
+   "wait_ticks": 3503
+  },
+  {
+   "id": 5,
+   "object": "ycb_mug",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 435,
+   "done_tick": 676,
+   "wait_ticks": 435
+  },
+  {
+   "id": 6,
+   "object": "ycb_bowl",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 3089,
+   "done_tick": 3780,
+   "wait_ticks": 3089
+  },
+  {
+   "id": 7,
+   "object": "ycb_pitcher",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 677,
+   "done_tick": 925,
+   "wait_ticks": 677
+  },
+  {
+   "id": 8,
+   "object": "ycb_power_drill",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 779,
+   "done_tick": 1000,
+   "wait_ticks": 779
+  },
+  {
+   "id": 9,
+   "object": "ycb_large_clamp",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 3890,
+   "done_tick": 4174,
+   "wait_ticks": 3890
+  },
+  {
+   "id": 10,
+   "object": "ycb_wood_block",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1001,
+   "done_tick": 1308,
+   "wait_ticks": 1001
+  },
+  {
+   "id": 11,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 434,
+   "wait_ticks": 0
+  },
+  {
+   "id": 7143,
+   "object": "ycb_mustard",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 3182,
+   "claim_tick": 3182,
+   "done_tick": 3462,
+   "wait_ticks": 0
+  },
+  {
+   "id": 7297,
+   "object": "ycb_large_clamp",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 3616,
+   "claim_tick": 3616,
+   "done_tick": 3889,
+   "wait_ticks": 0
+  }
+ ],
+ "events": [
+  {
+   "tick": 290,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.236,
+   "ee_pos": {
+    "ur_e": [
+     0.11,
+     -0.02,
+     1.29
+    ],
+    "franka_s": [
+     0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_e": "TO_PLACE",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_e": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 3130,
+   "type": "near_miss",
+   "arms": [
+    "ur_w",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.234,
+   "ee_pos": {
+    "ur_w": [
+     -0.08,
+     0.01,
+     1.21
+    ],
+    "franka_s": [
+     -0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_w": "TO_PICK",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_w": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 3320,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.235,
+   "ee_pos": {
+    "ur_e": [
+     0.12,
+     -0.01,
+     1.24
+    ],
+    "franka_s": [
+     -0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_e": "TO_PLACE",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_e": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 3330,
+   "type": "near_miss",
+   "arms": [
+    "ur_w",
+    "ur_e"
+   ],
+   "ee_dist_m": 0.213,
+   "ee_pos": {
+    "ur_w": [
+     -0.13,
+     0.03,
+     1.02
+    ],
+    "ur_e": [
+     0.03,
+     -0.0,
+     1.16
+    ]
+   },
+   "states": {
+    "ur_w": "TO_PLACE",
+    "ur_e": "TO_PLACE"
+   },
+   "locks": {
+    "ur_w": [],
+    "ur_e": [
+     "center"
+    ]
+   }
+  },
+  {
+   "tick": 3560,
+   "type": "near_miss",
+   "arms": [
+    "ur_w",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.235,
+   "ee_pos": {
+    "ur_w": [
+     -0.09,
+     0.01,
+     1.23
+    ],
+    "franka_s": [
+     -0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_w": "TO_PICK",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_w": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 3740,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.246,
+   "ee_pos": {
+    "ur_e": [
+     0.14,
+     -0.02,
+     1.15
+    ],
+    "franka_s": [
+     -0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_e": "TO_PLACE",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_e": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 3930,
+   "type": "near_miss",
+   "arms": [
+    "ur_w",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.236,
+   "ee_pos": {
+    "ur_w": [
+     -0.08,
+     0.01,
+     1.22
+    ],
+    "franka_s": [
+     -0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_w": "TO_PICK",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_w": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  }
+ ],
+ "lock_ledger": [
+  {
+   "tick": 0,
+   "action": "acquire",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 0,
+   "action": "acquire",
+   "zone": "ne",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 0,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 121,
+   "action": "release",
+   "zone": "ne",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 232,
+   "action": "release",
+   "zone": "center",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 233,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 244,
+   "action": "release",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 244,
+   "action": "acquire",
+   "zone": "nw",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 245,
+   "action": "acquire",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 330,
+   "action": "release",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 434,
+   "action": "release",
+   "zone": "center",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 435,
+   "action": "acquire",
+   "zone": "ne",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 594,
+   "action": "release",
+   "zone": "nw",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 595,
+   "action": "acquire",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 595,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 676,
+   "action": "release",
+   "zone": "ne",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 677,
+   "action": "acquire",
+   "zone": "se",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 749,
+   "action": "release",
+   "zone": "se",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 750,
+   "action": "acquire",
+   "zone": "ne",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 778,
+   "action": "release",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 779,
+   "action": "acquire",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 925,
+   "action": "release",
+   "zone": "ne",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 1000,
+   "action": "release",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 1001,
+   "action": "acquire",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 1308,
+   "action": "release",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3088,
+   "action": "release",
+   "zone": "center",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 3089,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3089,
+   "action": "acquire",
+   "zone": "nw",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 3182,
+   "action": "acquire",
+   "zone": "se",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3194,
+   "action": "release",
+   "zone": "center",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3274,
+   "action": "release",
+   "zone": "se",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3275,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3333,
+   "action": "release",
+   "zone": "nw",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 3334,
+   "action": "acquire",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3334,
+   "action": "acquire",
+   "zone": "ne",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 3462,
+   "action": "release",
+   "zone": "center",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3502,
+   "action": "release",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3503,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3616,
+   "action": "acquire",
+   "zone": "se",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3630,
+   "action": "release",
+   "zone": "center",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3631,
+   "action": "acquire",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3706,
+   "action": "release",
+   "zone": "se",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3707,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3780,
+   "action": "release",
+   "zone": "ne",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 3789,
+   "action": "release",
+   "zone": "nw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 3889,
+   "action": "release",
+   "zone": "center",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 3890,
+   "action": "acquire",
+   "zone": "center",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 4004,
+   "action": "release",
+   "zone": "center",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 4005,
+   "action": "acquire",
+   "zone": "sw",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 4174,
+   "action": "release",
+   "zone": "sw",
+   "arm": "ur_w"
+  }
+ ]
+}
