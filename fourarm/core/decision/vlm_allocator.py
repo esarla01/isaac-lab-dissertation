@@ -145,7 +145,7 @@ def validate_decision(decision, coord, zonemap, baskets=None):
                 and zonemap.reachable(a, *dest)]
     if not finisher:
         return False, None, None, f"no arm can finish from pad {pad} to the destination"
-    from tasks import Task
+    from core.control.tasks import Task
     sub = Task(obj=task.obj, dest=(px, py))
     sub.dest_by = "model"         # the model named this pad
     task.dest = dest              # decision valid: NOW the choice may persist

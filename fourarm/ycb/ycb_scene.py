@@ -60,9 +60,14 @@ def validate_layout(spawns, order):
                 break
         if not ok:
             bad.append(f"{ycb_name} at ({x}, {y})")
+        for arm, spec in C.ARMS.items():
+            if math.hypot(x - spec["pos"][0],
+                          y - spec["pos"][1]) < SPAWN_BASE_CLEAR:
+                bad.append(f"{ycb_name} at ({x}, {y}) inside {arm}'s "
+                           f"parked envelope (< {SPAWN_BASE_CLEAR} m "
+                           f"from its base)")
     if bad:
-        raise SystemExit(f"[ycb] LAYOUT INVALID, no capable arm has these "
-                         f"in its safe pick annulus: {bad}")
+        raise SystemExit(f"[ycb] LAYOUT INVALID: {bad}")
     print("[ycb] layout valid: every object in a capable arm's safe annulus")
 
 
@@ -93,6 +98,34 @@ def oracle_dest(category):
 def category_of(scene_name):
     """Category of a pooled object from its scene name (ycb_<registry>)."""
     return YCB[scene_name.removeprefix("ycb_")]["category"]
+
+
+def verify_basket_capacity(scene_names):
+    """Startup guarantee: every basket can physically hold its assigned
+    objects with safe clearances, using the SAME search the executor uses
+    at set-down. Discovering a full basket at runtime means a violent
+    PhysX ejection; discovering it here costs one second and a clear
+    error naming the object that does not fit."""
+    from core.control.tasks import find_place_spot
+    by_basket = {}
+    for name in scene_names:
+        spec = C.OBJECT_SPECS[name]
+        by_basket.setdefault(spec["category"], []).append(
+            (name, spec.get("footprint_m", 0.10) / 2))
+    for cat, items in by_basket.items():
+        placed = []
+        # worst case first: placing the widest late is the hard order
+        for name, halfw in sorted(items, key=lambda t: -t[1]):
+            dx, dy, ok = find_place_spot(halfw, placed)
+            if not ok:
+                raise ValueError(
+                    f"[ycb] basket capacity: {name} (footprint "
+                    f"{halfw*2:.3f} m) cannot fit in the {cat} basket with "
+                    f"{[n for n, _ in items if n != name]}; grow "
+                    f"BASKET_WALL_HALF or reassign objects")
+            placed.append((dx, dy, halfw))
+        print(f"[ycb] basket capacity OK: {cat} holds "
+              f"{len(items)} objects with clearance", flush=True)
 
 
 def add_baskets(scene_cfg):
@@ -140,6 +173,14 @@ def add_ycb_pool(scene_cfg, cast=None):
                 collision_props=(sim_utils.CollisionPropertiesCfg()
                                  if spec["variant"] == "physics" else None),
                 mass_props=None,        # masses authored in the registry
+                # optional per-object colour override ("tint" in the
+                # registry): keeps duplicated assets distinguishable in
+                # the overhead image (condition B)
+                visual_material=(sim_utils.PreviewSurfaceCfg(
+                    diffuse_color=spec["tint"])
+                    if spec.get("tint") else None),
+                visual_material_path=("material_override"
+                                      if spec.get("tint") else "material"),
             ),
             init_state=RigidObjectCfg.InitialStateCfg(
                 pos=park,
@@ -176,7 +217,28 @@ SPAWN_X = (-0.92, 0.92)                # sampling bounds on the table
 SPAWN_Y = (-0.58, 0.58)
 SPAWN_SPACING = 0.25                   # min distance between objects
 SPAWN_PAD_CLEAR = C.PAD_SKIP_RADIUS + 0.05
-SPAWN_BASKET_CLEAR = CATCH_RADIUS + 0.05
+SPAWN_BASE_CLEAR = 0.25                # min distance from every ARM BASE,
+                                       # calibrated to the Franka pick
+                                       # annulus inner bound (0.25): any
+                                       # object a Franka may legitimately
+                                       # pick is outside its parked fold
+                                       # by construction. Evidence: the
+                                       # wood at 0.21 m was swept into the
+                                       # dead zone; spawns at 0.30 have
+                                       # survived every run.
+                                       # a parked, folded robot occupies a
+                                       # volume around its own base, and an
+                                       # object inside it gets nudged into
+                                       # the dead zone no arm can serve
+                                       # (the wood block spawned 0.21 m
+                                       # from franka_s, was swept under it,
+                                       # and FAILED, 2026-07-19 run)
+# Basket clearance is per-object and wall-aware: the walls extend
+# C.BASKET_WALL_HALF from the basket centre, and the OBJECT extends its
+# half footprint from its spawn point, so the spawn point must clear
+# wall_half + footprint/2 (+ 2 cm air). The old constant (CATCH + 0.05 =
+# 0.21) predated the walls and could seed the wood block overlapping a
+# wall by 11 cm, a guaranteed ejection at tick zero.
 _SAMPLE_TRIES = 800                    # per object, before declaring the
                                        # seed infeasible for this cast
 
@@ -198,7 +260,12 @@ def _spot_ok(x, y, ycb_name, placed):
     if any(math.hypot(x - p["pos"][0], y - p["pos"][1]) <= SPAWN_PAD_CLEAR
            for p in C.EXCHANGE_PADS.values()):
         return False
-    if any(math.hypot(x - b["pos"][0], y - b["pos"][1]) <= SPAWN_BASKET_CLEAR
+    if any(math.hypot(x - a["pos"][0], y - a["pos"][1]) < SPAWN_BASE_CLEAR
+           for a in C.ARMS.values()):
+        return False
+    basket_clear = (C.BASKET_WALL_HALF + YCB[ycb_name]["footprint_m"] / 2
+                    + 0.02)
+    if any(math.hypot(x - b["pos"][0], y - b["pos"][1]) <= basket_clear
            for b in BASKETS.values()):
         return False
     for arm, spec in C.ARMS.items():       # safe annulus of a CAPABLE arm;

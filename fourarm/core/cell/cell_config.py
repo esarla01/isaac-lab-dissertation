@@ -67,11 +67,28 @@ UR_READY_JOINT_POS = {
 # toward the table with panda_joint2 = -0.569, so POSITIVE joint2 leans
 # away; flip its sign if the video shows the fold going inward.
 FRANKA_TUCK_JOINT_POS = {
-    "panda_joint1": 0.0, "panda_joint2": 0.9, "panda_joint3": 0.0,
-    "panda_joint4": -2.7, "panda_joint5": 0.0, "panda_joint6": 1.6,
+    # The canonical Panda READY pose, replacing the deep authored fold
+    # (j2 0.9, j4 -2.7) on 2026-07-19. That fold had NEVER run before the
+    # tuck map was wired (tuck() was a Franka no-op), and once live it
+    # curled bizarrely and struck the table: a joint-space command's
+    # transit is uncontrolled, and the deep wrap swept links low. The
+    # ready pose is the universally validated Franka home: elbow up, hand
+    # high, nothing near the table at start, end, or plausibly between.
+    # What the tuck fix actually bought us is preserved: a CONSISTENT
+    # posture that resets the IK basin between tasks (the gelatin fix),
+    # which needs consistency, not compactness.
+    "panda_joint1": 0.0, "panda_joint2": -0.785, "panda_joint3": 0.0,
+    "panda_joint4": -2.356, "panda_joint5": 0.0, "panda_joint6": 1.571,
     "panda_joint7": 0.785,
 }
-TUCK_JOINT_POS = {"ur10": UR_READY_JOINT_POS}
+TUCK_JOINT_POS = {"ur10": UR_READY_JOINT_POS,
+                  "franka": FRANKA_TUCK_JOINT_POS}
+# The franka entry was missing until 2026-07-19: Arm.tuck() was a
+# silent NO-OP for Frankas, so their posture drifted across whole
+# episodes (the common root of the gelatin stalls and the false
+# franka_s tools-basket reading). Diagnostic: out/probe_diag.json,
+# T1 vs T2: same target arrives in 106 ticks from a real tuck and
+# stalls at err 0.392 from a drifted posture.
 
 # ---------------------------------------------------------- exchange pads --
 # "center" is reachable by all four arms; corner pads each sit in one
@@ -117,6 +134,24 @@ HOVER_Z = TABLE_H + 0.30              # legacy global (equals the UR value);
 SETTLE_STEPS = 90
 REACH_TOL = 0.02                      # arrival tolerance (m)
 HANG = 0.10                           # carried object hangs this far below the EE
+WRIST_HALF_SPAN = 0.10                # horizontal half-extent of the gripper
+                                      # body: what the wrist can strike while
+                                      # descending or lifting near a neighbour
+TUCK_RAISE = 0.18                     # rise this far above hover BEFORE
+                                      # folding: tuck() is a joint-space
+                                      # command whose transit arc dips low
+                                      # and once swept the wood block away;
+                                      # at hover+0.18 the arc clears the
+                                      # tallest cast object (~0.20 m) with
+                                      # more than 20 cm to spare
+MAX_HOME_FAILS = 3                    # consecutive GO_HOME aborts before an
+                                      # arm gives up, frees its zones, and
+                                      # parks disabled (liveness: a trapped
+                                      # arm must not starve the cell)
+WRIST_MARGIN = 0.04                   # air the wrist keeps above the tallest
+                                      # object it passes over (a standing
+                                      # pitcher is 0.242 m; a flat clearance
+                                      # put the wrist BELOW its rim)
 PLACE_CLEARANCE = 0.06                # extra release height so the wrist never
                                       # touches the set-down object (position-only
                                       # IK leaves wrist orientation free, and stall
@@ -171,7 +206,9 @@ PAD_SKIP_RADIUS = 0.12                # handover planning ignores pads the
 # table; unknown objects fall back to _default (the small cube).
 OBJECT_SPECS = {
     "_default": {"grasp_m": 0.05, "mass_kg": 0.05,
-                 "rest_z": OBJECT_SPAWN_Z - TABLE_H},   # cube half-height
+                 "rest_z": OBJECT_SPAWN_Z - TABLE_H,    # cube half-height
+                 "footprint_m": OBJECT_SIZE,            # cube width
+                 "height": OBJECT_SIZE},                # cube height
 }
 # --- arm-arm proximity watch (instrumentation, no control effect) ---------
 PROX_CHECK_EVERY = 5        # ticks between pairwise EE distance checks
@@ -190,14 +227,23 @@ STALL_ABORT_TICKS = 600     # with an ACTIVE goal, if the position error has
                             # LOCK_TIMEOUT_TICKS territory.
 STALL_MIN_IMPROVE = 0.01    # error must drop by this (m) to count as progress
 
-# --- crowded-destination scatter ring ---------------------------------------
-# Multiple objects share one basket. Setting every arrival down at the exact
-# same coordinates materialises each new object inside the previous one and
-# PhysX shoves the pile apart (observed: 5 food items -> early arrivals ended
-# 42-51 cm from the basket they were correctly delivered to). Arrival n takes
-# ring position n instead: first at the centre, later ones offset, all well
-# inside CATCH radius, so no two objects are ever set down on one spot.
-PLACE_CROWD_RADIUS = 0.12   # 'someone is already here' test radius
-PLACE_RING = ((0.0, 0.0), (0.075, 0.0), (-0.075, 0.0), (0.0, 0.075),
-              (0.0, -0.075), (0.055, 0.055), (-0.055, -0.055),
-              (0.055, -0.055), (-0.055, 0.055))
+# --- footprint-aware placement -----------------------------------------------
+# Objects are set down where they actually FIT. The previous fixed scatter
+# ring spaced arrivals 7.5 cm apart, but the bulky objects are far wider
+# (bowl 15.9 cm, wood block lying 20.6 cm): a kinematic set-down into an
+# overlap makes PhysX eject the neighbours violently (a mug flew 2.4 m out
+# of a walled basket). Placement now searches for a spot whose distance to
+# every object already present is at least the sum of the two half
+# footprints plus PLACE_GAP, staying PLACE_GAP inside the basket walls.
+PLACE_GAP = 0.015           # air between placed objects, and to the walls (m)
+PLACE_MAX_R = 0.15          # max set-down distance from the basket centre:
+                            # scoring counts an object sorted within 0.16 m,
+                            # so every legal spot must stay inside that.
+                            # Corner-first filling needs the corners, hence
+                            # close to the limit; set-down is kinematic
+                            # (exact), so the 1 cm margin is safe.
+BASKET_WALL_HALF = 0.22     # basket wall half-extent. Sized so the three
+                            # LYING tools (drill 0.184, clamp 0.165, wood
+                            # 0.206 m long) provably fit with clearances;
+                            # at 0.19 they could not (arithmetic, not code).
+                            # Pad and table clearance re-verified for 0.22.

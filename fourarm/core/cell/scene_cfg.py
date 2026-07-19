@@ -102,7 +102,7 @@ def add_object_pool(scene_cfg):
     return names
 
 
-def add_basket_walls(scene_cfg, name, x, y, half=0.19, height=0.06,
+def add_basket_walls(scene_cfg, name, x, y, half=None, height=0.06,
                      thick=0.012, rgb=(0.45, 0.45, 0.48)):
     """Four thin static walls around a basket pad: real collision geometry.
 
@@ -126,6 +126,8 @@ def add_basket_walls(scene_cfg, name, x, y, half=0.19, height=0.06,
     import isaaclab.sim as sim_utils
     from isaaclab.assets import AssetBaseCfg
 
+    if half is None:
+        half = C.BASKET_WALL_HALF
     z = C.TABLE_H + height / 2
     walls = [                                   # east, west, north, south
         (half, 0.0, (thick, 2 * half + thick, height)),

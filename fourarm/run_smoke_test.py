@@ -74,7 +74,7 @@ def main():
     engine = DisruptionEngine(scene, arms, pool, seed=0, profile="none",
                               device=sim.device)
     if args_cli.record:
-        from recorder import Recorder
+        from instrumentation.recorder import Recorder
         out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
         cell.recorder = Recorder(os.path.join(out_dir, "smoke.mp4"))
     cell.settle()

@@ -26,69 +26,124 @@ YCB = {
     "soup_can": {
         "usd": "005_tomato_soup_can.usd", "variant": "physics",
         "category": "food", "grasp_m": 0.068, "grasp_authored": False,
-        "mass_kg": 0.349, "rest_z": 0.032, "height": 0.068,
+        "mass_kg": 0.349, "rest_z": 0.032, "height": 0.068, "footprint_m": 0.066,
         "rot": None, "delicate": False,
     },
     "banana": {
         "usd": "011_banana.usd", "variant": "visual",
         "category": "food", "grasp_m": 0.039, "grasp_authored": False,
-        "mass_kg": 0.066, "rest_z": 0.015, "height": 0.074,
+        "mass_kg": 0.236, "rest_z": 0.015, "height": 0.074, "footprint_m": 0.197,
         "rot": None, "delicate": True,       # Franka-only (proposal Q3)
     },
     "gelatin_box": {
         "usd": "009_gelatin_box.usd", "variant": "visual",
         "category": "food", "grasp_m": 0.073, "grasp_authored": False,
-        "mass_kg": 0.097, "rest_z": 0.015, "height": 0.030,
+        "mass_kg": 0.176, "rest_z": 0.015, "height": 0.030, "footprint_m": 0.089,
         "rot": None, "delicate": False,
     },
     "meat_can": {
         "usd": "010_potted_meat_can.usd", "variant": "visual",
         "category": "food", "grasp_m": 0.084, "grasp_authored": False,
-        "mass_kg": 0.370, "rest_z": 0.027, "height": 0.058,
+        "mass_kg": 0.407, "rest_z": 0.027, "height": 0.058, "footprint_m": 0.102,
         "rot": None, "delicate": False,      # 4 mm over Franka (Q1)
     },
     "mustard": {
+        # LYING, not standing. Spawned upright it was knocked over almost
+        # every run, so the registry described a pose the object did not
+        # hold: 8.6 cm wide and 19.1 cm tall on paper while actually lying
+        # 19.1 cm wide and ~5.8 cm tall. Every placement, clearance and
+        # capacity decision was computed from wrong numbers. Lying is also
+        # STABLE (it cannot topple) and easier to grasp (across the 5.8 cm
+        # body instead of the 8.6 cm width).
         "usd": "006_mustard_bottle.usd", "variant": "physics",
         "category": "food", "grasp_m": 0.058, "grasp_authored": False,
-        "mass_kg": 0.603, "rest_z": 0.096, "height": 0.191,
-        "rot": _UP_X, "delicate": False,
+        "mass_kg": 0.603, "rest_z": 0.029, "height": 0.058, "footprint_m": 0.191,
+        "rot": None, "delicate": False,      # no _UP_X: rests as authored
     },
     # ---- kitchenware -------------------------------------------------------
     "mug": {
         "usd": "025_mug.usd", "variant": "visual",
         "category": "kitchenware", "grasp_m": 0.081, "grasp_authored": False,
-        "mass_kg": 0.118, "rest_z": 0.036, "height": 0.093,
+        "mass_kg": 0.493, "rest_z": 0.036, "height": 0.093, "footprint_m": 0.117,
         "rot": None, "delicate": False,      # 1 mm over Franka (Q1)
+    },
+    "mug2": {
+        # Second mug (the pitcher's replacement): same MEASURED asset and
+        # facts as "mug", its own name and a blue tint so the two mugs
+        # stay distinguishable in the overhead image (condition B would
+        # otherwise face two identical objects).
+        "usd": "025_mug.usd", "variant": "visual",
+        "category": "kitchenware", "grasp_m": 0.081, "grasp_authored": False,
+        "mass_kg": 0.493, "rest_z": 0.036, "height": 0.093,
+        "footprint_m": 0.117,
+        "rot": None, "delicate": False,
+        "tint": (0.15, 0.35, 0.85),
     },
     "bowl": {
         "usd": "024_bowl.usd", "variant": "visual",
         "category": "kitchenware", "grasp_m": 0.030, "grasp_authored": True,
-        "mass_kg": 0.147, "rest_z": 0.025, "height": 0.055,
-        "rot": _UP_X, "delicate": False,     # rim grasp (Q2)
+        "mass_kg": 0.670, "rest_z": 0.025, "height": 0.055, "footprint_m": 0.161,
+        "rot": _UP_X, "delicate": True    # thin-walled: compliant force-
+                                         # controlled grasp, Franka-only.
+                                         # Reinstated 2026-07-19 WITH
+                                         # EVIDENCE: pose probe OK/OK from
+                                         # tuck, and the bowl was delivered
+                                         # DIRECTLY by franka_n in the
+                                         # 2026-07-19 run (ticks 1239-2586).
+                                         # The first attempt failed because
+                                         # of the missing Franka tuck,
+                                         # since fixed,     # rim grasp (Q2)
     },
-    "pitcher": {
-        "usd": "019_pitcher_base.usd", "variant": "visual",
-        "category": "kitchenware", "grasp_m": 0.133, "grasp_authored": False,
-        "mass_kg": 0.178, "rest_z": 0.118, "height": 0.242,
-        "rot": _UP_X, "delicate": False,
-    },
+    # pitcher RETIRED from the cast 2026-07-19 (entry kept for reference):
+    # knocked over (run 1), flung to the table edge (run 2), dropped
+    # mid-carry (run 3), and its recovery chaos displaced the mug and bowl
+    # past the scoring radius. A 24 cm object grasped mid-body extends
+    # above the hand and fouls the wrist in transit: a shape problem, not
+    # an allocation one. Replaced by the spoon below.
+    # "pitcher": {
+    #     "usd": "019_pitcher_base.usd", "variant": "visual",
+    #     "category": "kitchenware", "grasp_m": 0.133, "grasp_authored": False,
+    #     "mass_kg": 0.178, "rest_z": 0.118, "height": 0.242, "footprint_m": 0.142,
+    #     "rot": _UP_X, "delicate": False,
+    # },
+
+    # spoon REMOVED 2026-07-19: the Isaac-packaged YCB library has NO
+    # cutlery ("MISSING in both variants" from run_ycb_probe); the
+    # fragile-kitchenware role moved to the bowl (measured, proven).
+    # "spoon": {
+    #     # PLACEHOLDER GEOMETRY: authored from official YCB dims, to be
+    #     # replaced by run_ycb_probe measurements before Gate 3a is called
+    #     # (the project rule: object facts are probe-measured, not assumed).
+    #     "usd": "031_spoon.usd", "variant": "physics",
+    #     "category": "kitchenware", "grasp_m": 0.020, "grasp_authored": True,
+    #     "mass_kg": 0.030, "rest_z": 0.010, "height": 0.030,
+    #     "footprint_m": 0.216,
+    #     "rot": None,
+    #     "delicate": True,   # thin stamped-metal handle: compliant,
+    #                         # force-controlled grasp, so Franka-only. The
+    #                         # fragile kitchenware role, restored now that
+    #                         # the tuck fix makes the direct franka_n
+    #                         # carry proven (probe OK/OK; bowl delivered
+    #                         # directly in the 2026-07-19 run).
+    # },
+
     # ---- tools --------------------------------------------------------------
     "power_drill": {
         "usd": "035_power_drill.usd", "variant": "visual",
         "category": "tools", "grasp_m": 0.050, "grasp_authored": True,
-        "mass_kg": 0.895, "rest_z": 0.025, "height": 0.057,
+        "mass_kg": 1.216, "rest_z": 0.025, "height": 0.057, "footprint_m": 0.187,
         "rot": None, "delicate": False,      # handle grasp (Q2)
     },
     "large_clamp": {
         "usd": "051_large_clamp.usd", "variant": "visual",
         "category": "tools", "grasp_m": 0.122, "grasp_authored": False,
-        "mass_kg": 0.125, "rest_z": 0.018, "height": 0.036,
+        "mass_kg": 0.358, "rest_z": 0.018, "height": 0.036, "footprint_m": 0.165,
         "rot": None, "delicate": False,
     },
     "wood_block": {
         "usd": "036_wood_block.usd", "variant": "visual",
         "category": "tools", "grasp_m": 0.090, "grasp_authored": False,
-        "mass_kg": 0.729, "rest_z": 0.045, "height": 0.091,
+        "mass_kg": 1.580, "rest_z": 0.045, "height": 0.091, "footprint_m": 0.206,
         "rot": None, "delicate": False,
     },
 }
@@ -111,6 +166,8 @@ def register_specs(object_specs, scene_name, ycb_name):
                                 "mass_kg": s["mass_kg"],
                                 "delicate": s["delicate"],
                                 "rest_z": s["rest_z"],
+                                "footprint_m": s["footprint_m"],
+                                "height": s["height"],
                                 "category": s["category"]}
 
 

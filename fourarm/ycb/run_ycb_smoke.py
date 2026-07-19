@@ -82,7 +82,7 @@ def main():
     arms = {n: Arm(n, scene, sim.device) for n in C.ARMS}
     cell = Cell(sim, scene, arms)
     if args_cli.record:
-        from recorder import Recorder
+        from instrumentation.recorder import Recorder
         cell.recorder = Recorder("out/ycb_smoke.mp4", every=2, fps=30)
     cell.settle()
     ur = arms["ur_w"]

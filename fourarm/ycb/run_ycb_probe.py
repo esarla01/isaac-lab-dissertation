@@ -74,6 +74,19 @@ CANDIDATES = {
     "wood_block":   "036_wood_block.usd",
     # substitutes / instructive flags
     "cracker_box":  "003_cracker_box.usd",
+    # ---- pitcher-replacement candidates, added 2026-07-19 ----------------
+    # The spoon proved MISSING from the Isaac-packaged YCB subset, so this
+    # screens every plausible alternative in one run. Existence + measured
+    # geometry decide the shortlist; the pick is wired in afterwards.
+    "spoon":        "031_spoon.usd",       # known MISSING; kept to confirm
+    "foam_brick":   "061_foam_brick.usd",  # 'kitchen sponge': small, soft,
+                                           # the most natural delicate item
+    "scissors":     "037_scissors.usd",    # kitchen scissors: thin, distinct
+    "tuna_can":     "007_tuna_fish_can.usd",   # small flat can (food-side)
+    "sugar_box":    "004_sugar_box.usd",       # slim box (food-side)
+    "bleach":       "021_bleach_cleanser.usd", # tall bottle: screened for
+                                           # completeness, advised against
+                                           # (the pitcher problem reborn)
     "mustard":      "006_mustard_bottle.usd",
 }
 PER_ROW = 6

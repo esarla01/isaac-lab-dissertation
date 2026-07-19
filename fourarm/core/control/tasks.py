@@ -107,6 +107,54 @@ def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
 # Per-arm state machine.
 # ---------------------------------------------------------------------------
 
+def find_place_spot(halfw, occupied, wall_half=None, gap=None):
+    """Pure placement search in target-local coordinates.
+
+    halfw: placing object's half footprint (m).
+    occupied: [(dx, dy, other_halfw)] of objects already near the target.
+    Returns (dx, dy, ok). Deterministic.
+
+    Strategy: CORNER-FIRST. Candidates are tried in DESCENDING distance
+    from the basket centre, the centre itself last. Centre-first filling
+    let the first bulky arrival park in the middle and poison the basket
+    for every later long object (the wood block at centre makes the drill
+    unplaceable, arithmetic, not code). Corners are square-bounded (walls
+    are square; the diagonal reach is what fits three long objects) and
+    radially capped at PLACE_MAX_R so every set-down still scores as
+    sorted.
+    """
+    wall_half = C.BASKET_WALL_HALF if wall_half is None else wall_half
+    gap = C.PLACE_GAP if gap is None else gap
+    u = wall_half - halfw - gap            # max |dx|, |dy| inside the walls
+    if u < 0:                              # object wider than the basket
+        return 0.0, 0.0, False
+    cands = []
+    for frac in (1.0, 0.75, 0.5):
+        d = u * frac
+        for cx, cy in ((d, d), (-d, -d), (d, -d), (-d, d),
+                       (d, 0.0), (-d, 0.0), (0.0, d), (0.0, -d)):
+            r = math.hypot(cx, cy)
+            if r > C.PLACE_MAX_R:          # radial cap: stay scoreable
+                s = C.PLACE_MAX_R / r
+                cx, cy = cx * s, cy * s
+            cands.append((round(cx, 4), round(cy, 4)))
+    cands.append((0.0, 0.0))
+    seen, ordered = set(), []
+    for c in cands:                        # dedup, keep first occurrence
+        if c not in seen:
+            seen.add(c); ordered.append(c)
+    ordered.sort(key=lambda c: (-math.hypot(*c), c))
+    best, best_margin = (0.0, 0.0), -1e9
+    for cx, cy in ordered:
+        margin = min((math.hypot(cx - ox, cy - oy) - (halfw + oh + gap)
+                      for ox, oy, oh in occupied), default=1e9)
+        if margin >= 0.0:
+            return cx, cy, True
+        if margin > best_margin:
+            best, best_margin = (cx, cy), margin
+    return best[0], best[1], False
+
+
 class ArmAgent:
     def __init__(self, arm, scene, locks, metrics, coord=None):
         self.arm = arm
@@ -119,10 +167,13 @@ class ArmAgent:
         self.target = None                # this leg's place target (x, y)
         self._timer = 0
         self._blocked = 0
+        self._place_at = None      # chosen set-down spot, held during descent
+        self._home_fails = 0       # consecutive failed attempts to reach home
 
     # ------------------------------------------------------------- claims --
     def claim(self, task, target):
         task.claimed = True
+        self._place_at = None
         task.arm = self.arm.name       # executor identity: without it, the
                                        # episode JSON cannot answer 'which
                                        # arm ran this task, and was it free
@@ -266,12 +317,20 @@ class ArmAgent:
         return C.TABLE_H + spec.get("rest_z",
                                     C.OBJECT_SPAWN_Z - C.TABLE_H)
 
-    def _crowd_offset(self, tx, ty):
-        """Ring position for this arrival: index = how many OTHER objects
-        already sit within PLACE_CROWD_RADIUS of the target. Deterministic,
-        and zero for the first arrival (exact centre). obj_names is shared
-        in by the Coordinator; standalone agents (tests) default to none."""
-        n = 0
+    def _approach_clearance(self, px, py):
+        """Release height above the object's rest height.
+
+        A flat constant is wrong near tall objects: the wrist descends to
+        about 0.18 m above the table while a standing pitcher is 0.242 m,
+        so the hardware sits BELOW the rim of anything tall nearby. This
+        returns the larger of the constant and (tallest neighbour within
+        reach of the wrist + margin), so the wrist always passes above
+        what is already in the basket.
+        """
+        gh = C.WRIST_HALF_SPAN + C.OBJECT_SPECS.get(
+            self.task.obj if self.task else "", C.OBJECT_SPECS["_default"]
+        ).get("footprint_m", C.OBJECT_SIZE) / 2
+        tallest = 0.0
         names = ({t.obj for t in self.coord.pool} if self.coord is not None
                  else set())
         for name in names:
@@ -281,15 +340,89 @@ class ArmAgent:
                 p = self.scene[name].data.root_pos_w[0]
             except KeyError:
                 continue
-            if math.hypot(float(p[0]) - tx, float(p[1]) - ty) < C.PLACE_CROWD_RADIUS:
-                n += 1
-        dx, dy = C.PLACE_RING[min(n, len(C.PLACE_RING) - 1)]
+            if math.hypot(float(p[0]) - px, float(p[1]) - py) < gh:
+                spec = C.OBJECT_SPECS.get(name, C.OBJECT_SPECS["_default"])
+                # height MUST be published by the registry; a silent default
+                # once treated a 0.24 m pitcher as 0.05 m and the wrist came
+                # down below its rim.
+                tallest = max(tallest, spec.get("height", C.OBJECT_SIZE))
+        # Work in TABLE-RELATIVE metres throughout. _rest_z() returns a WORLD
+        # z (table height + rest offset), and subtracting it here once made
+        # `need` hugely negative, silently disabling this whole guard while
+        # the harness still reported a pass.
+        rest_above_table = self._rest_z() - C.TABLE_H
+        # The goal is EE z = rest_z + HANG + clearance, so the carried
+        # object's underside sits `clearance` above its own rest height,
+        # i.e. (rest_above_table + clearance) above the table. To pass over
+        # a neighbour of height h we need that to exceed h + margin.
+        need = tallest + C.WRIST_MARGIN - rest_above_table
+        return max(C.PLACE_CLEARANCE, need)
+
+    def _tallest_near(self, x, y, radius):
+        """Tallest object (registry height) within radius of (x, y)."""
+        tallest = 0.0
+        names = ({t.obj for t in self.coord.pool} if self.coord is not None
+                 else set())
+        for name in names:
+            if name == (self.task.obj if self.task else None):
+                continue
+            try:
+                p = self.scene[name].data.root_pos_w[0]
+            except KeyError:
+                continue
+            if math.hypot(float(p[0]) - x, float(p[1]) - y) < radius:
+                spec = C.OBJECT_SPECS.get(name, C.OBJECT_SPECS["_default"])
+                tallest = max(tallest, spec.get("height", C.OBJECT_SIZE))
+        return tallest
+
+    def _place_spot(self, tx, ty):
+        """Footprint-aware set-down point near (tx, ty): first spot where
+        this object's footprint clears every object already present, inside
+        the basket walls. Falls back to the least-crowded candidate (with a
+        warning) if the basket is genuinely full, which the startup
+        capacity check should have prevented."""
+        for pad in C.EXCHANGE_PADS.values():
+            if math.hypot(tx - pad["pos"][0], ty - pad["pos"][1]) < 0.02:
+                # PADS ARE EXACT. Corner-first placement at a pad set the
+                # object up to 15 cm off-centre, which defeated the
+                # PAD_SKIP occupancy test and the rule shuttled the
+                # mustard to the same pad SEVEN times (4000 ticks). A pad
+                # is a waypoint: exclusivity guarantees it is empty, and
+                # the next leg picks up from its centre.
+                return tx, ty
+        spec = C.OBJECT_SPECS.get(self.task.obj if self.task else "",
+                                  C.OBJECT_SPECS["_default"])
+        halfw = spec.get("footprint_m", C.OBJECT_SIZE) / 2
+        occupied = []
+        names = ({t.obj for t in self.coord.pool} if self.coord is not None
+                 else set())
+        for name in names:
+            if name == (self.task.obj if self.task else None):
+                continue
+            try:
+                p = self.scene[name].data.root_pos_w[0]
+            except KeyError:
+                continue
+            px, py = float(p[0]), float(p[1])
+            if math.hypot(px - tx, py - ty) < 0.35:
+                ospec = C.OBJECT_SPECS.get(name, C.OBJECT_SPECS["_default"])
+                occupied.append((px - tx, py - ty,
+                                 ospec.get("footprint_m", C.OBJECT_SIZE) / 2))
+        dx, dy, ok = find_place_spot(halfw, occupied)
+        if not ok:
+            print(f"[place] WARNING: no clear spot for "
+                  f"{self.task.obj if self.task else '?'} near "
+                  f"({tx:.2f},{ty:.2f}); using least-crowded fallback",
+                  flush=True)
         return tx + dx, ty + dy
 
     def _lower(self):
-        px, py = self._crowd_offset(*self.target)
+        if self._place_at is None:         # decide ONCE per placement, then
+            self._place_at = self._place_spot(*self.target)   # hold it: the
+        px, py = self._place_at            # search reads live positions and
+                                           # must not drift mid-descent
         rz = self._rest_z()
-        self.arm.set_goal(px, py, rz + C.HANG + C.PLACE_CLEARANCE)
+        self.arm.set_goal(px, py, rz + C.HANG + self._approach_clearance(px, py))
         if self._arrived():
             self.arm.clear_goal()
             self.arm.detach(place_xy=(px, py),        # kinematic set-down
@@ -299,8 +432,13 @@ class ArmAgent:
     def _release(self):
         if self._timer >= C.DWELL_TICKS:   # let the object settle
             self.state, self._timer = "RETREAT", 0
-            tx, ty = self.target
-            self.arm.set_goal(tx, ty, self._hover_z())
+            # Retreat VERTICALLY from where the object was actually placed.
+            # Retreating to self.target (the basket CENTRE) dragged the wrist
+            # diagonally across the basket interior at ~0.18 m, below the top
+            # of a standing pitcher (0.242 m), which knocked objects over.
+            px, py = self._place_at if self._place_at else self.target
+            self.arm.set_goal(px, py, self._hover_z())
+            self._place_at = None
 
     def _retreat(self):
         if self._arrived():
@@ -321,6 +459,22 @@ class ArmAgent:
                 self.task.done_tick = self.m.makespan_ticks
                 self.m.completed[self.arm.name] += 1
                 self.task = None
+            # Do NOT fold yet. tuck() is a joint-space command whose
+            # transit arc is uncontrolled and dips low; folding at hover
+            # height swept the wood block out of ur_w's reach (observed
+            # on video, 2026-07-19: the wood ended 76 cm from its basket
+            # in a spot no arm could serve). Rise first, fold up there.
+            hx, hy = C.HOME_XY[self.arm.name]
+            self.arm.set_goal(hx, hy, self._hover_z() + C.TUCK_RAISE)
+            self.state, self._timer = "PRE_TUCK", 0
+
+    def _pre_tuck(self):
+        """Fold-high: the arm is at home, off the books (task complete,
+        locks released), and rises before folding so the fold's low arc
+        happens far above every object. If the raise ever stalls, abort
+        returns it to GO_HOME and the give-up guard bounds the loop."""
+        if self._arrived():
+            self.arm.clear_goal()
             self.arm.tuck()
             self.state = "IDLE"
 
@@ -350,6 +504,23 @@ class ArmAgent:
                       f"{self.task.attempts} attempts", flush=True)
             self.m.requeued += 1
             self.task = None
+        if self.state in ("GO_HOME", "PRE_TUCK") and self.task is None:
+            self._home_fails += 1
+            if self._home_fails >= C.MAX_HOME_FAILS:
+                # The arm cannot physically return home (bad IK posture,
+                # wedged against geometry). Retrying forever while HOLDING
+                # its zones starved the whole cell once: franka_n looped
+                # GO_HOME aborts at err 0.432 for 7000+ ticks, its zone
+                # never freed, the pitcher timed out to FAILURE and the
+                # episode never terminated. Give up: free every zone and
+                # park disabled where it stands. The cell degrades to
+                # three arms instead of zero.
+                print(f"[coord] {self.arm.name} cannot reach home after "
+                      f"{self._home_fails} attempts: releasing zones and "
+                      f"parking DISABLED in place", flush=True)
+                self.arm.disabled = True
+        else:
+            self._home_fails = 0
         if self.arm.disabled:
             self.locks.release_all(self.arm.name)
             self.state = "IDLE"

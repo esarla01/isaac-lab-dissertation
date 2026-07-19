@@ -1,7 +1,7 @@
 """Episode recorder: saves the overhead camera to a video during any run.
 
 Usage in a script:
-    from recorder import Recorder
+    from instrumentation.recorder import Recorder
     cell.recorder = Recorder("out/episode.mp4", every=8)
     ... run as normal ...
     cell.recorder.close()

@@ -49,7 +49,7 @@ def add_baskets(scene_cfg):
     from core.cell.scene_cfg import add_basket_walls
     for name, spec in BASKETS.items():
         x, y = spec["pos"]
-        add_basket_walls(scene_cfg, name, x, y, half=0.17)   # cubes: smaller pad
+        add_basket_walls(scene_cfg, name, x, y)   # shared wall size
         setattr(scene_cfg, name, AssetBaseCfg(
             prim_path="{ENV_REGEX_NS}/" + name,
             init_state=AssetBaseCfg.InitialStateCfg(

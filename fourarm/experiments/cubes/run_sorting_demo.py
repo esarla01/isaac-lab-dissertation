@@ -131,8 +131,8 @@ def main():
           f"requeues={coord.m.requeued}, "
           f"blocked_ticks={sum(coord.m.blocked.values())}")
     print(f"[sort] VERDICT: {'PASS' if correct == len(names) else 'CHECK'}")
-    from episode_logger import EpisodeLogger
-    from state_builder import PROMPT_VERSION
+    from instrumentation.episode_logger import EpisodeLogger
+    from core.decision.state_builder import PROMPT_VERSION
     EpisodeLogger(seed=0, allocator=args_cli.allocator,
                   condition=(alloc.condition if alloc is not None else None),
                   prompt_version=PROMPT_VERSION,

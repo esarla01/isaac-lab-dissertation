@@ -126,7 +126,7 @@ def main():
                               device=sim.device)
     zonemap = ZoneMap()
     if args_cli.record:
-        from recorder import Recorder
+        from instrumentation.recorder import Recorder
         out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
         cell.recorder = Recorder(os.path.join(out_dir, "layer2.mp4"))
     cell.settle()

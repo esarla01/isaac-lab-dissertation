@@ -30,6 +30,11 @@ from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--record", action="store_true")
+parser.add_argument("--max-ticks", type=int, default=12000,
+                    help="hard episode cap; the run finalises (RESULT, "
+                         "episode JSON, video) when it fires. The old "
+                         "implicit cap was 60000, ~40 min of watching a "
+                         "wedged cell before outputs appeared")
 parser.add_argument("--objects", type=int, default=11,
                     help="number of objects to spawn (1-11, registry order); "
                          "small counts make cheap live-model runs")
@@ -55,7 +60,7 @@ from isaaclab.scene import InteractiveScene            # noqa: E402
 
 from core.cell import cell_config as C                                # noqa: E402
 from core.cell.scene_cfg import FourArmSceneCfg                  # noqa: E402
-from ycb_scene import (add_baskets, add_ycb_pool, spawn_specs,
+from ycb_scene import (add_baskets, add_ycb_pool, spawn_specs, verify_basket_capacity,
                        validate_layout,     # noqa: E402
                        oracle_dest, category_of, BASKETS,
                        CATEGORY_BASKET, CATCH_RADIUS)
@@ -73,14 +78,19 @@ from core.decision.vlm_allocator import VLMAllocator                 # noqa: E40
 # is a registry edit ONLY. ~8 direct tasks, 3 handovers by design; the
 # delicate banana starts in franka_n's reach.
 DESIGNED = {
-    "soup_can":     (-0.80, 0.25),   # food nw: ur_w direct
+    "soup_can":     (-0.82, 0.22),   # food nw: ur_w direct (off the wall face)
     "banana":       (0.05, 0.30),    # food nw: franka_n direct (delicate)
-    "gelatin_box":  (0.80, 0.25),    # food nw: HANDOVER (ur_e side)
-    "meat_can":     (-0.75, -0.25),  # food nw: ur_w direct (UR-only)
+    "gelatin_box":  (0.82, 0.22),    # food nw: HANDOVER (ur_e side, off the wall)
+    "meat_can":     (-0.85, -0.25),  # food nw: ur_w direct (UR-only)
+                                     #   (moved off the grown tools wall:
+                                     #    old spot left 3.5 cm to the wall
+                                     #    face vs a 5 cm half-width)
     "mustard":      (0.75, -0.25),   # food nw: HANDOVER (ur_e side)
     "mug":          (0.30, 0.55),    # kitchenware ne: ur_e direct (UR-only)
     "bowl":         (-0.30, 0.55),   # kitchenware ne: franka_n direct
-    "pitcher":      (0.65, 0.02),    # kitchenware ne: ur_e direct (UR-only)
+    "mug2":         (0.65, 0.02),    # kitchenware ne: ur_e direct (UR-only;
+                                     #   the pitcher's old solved spot, same
+                                     #   delivery pattern)
     "power_drill":  (-0.65, -0.02),  # tools sw: ur_w direct
     "large_clamp":  (0.40, -0.05),   # tools sw: HANDOVER (UR-only, east)
                                      #   (moved when the pads moved inward
@@ -88,7 +98,11 @@ DESIGNED = {
                                      #    sat 13 cm from pad_se, close enough
                                      #    that an object placed on that pad
                                      #    would touch it)
-    "wood_block":   (-0.15, -0.45),  # tools sw: ur_w direct (UR-only)
+    "wood_block":   (-0.15, -0.25),  # moved 2026-07-19: the old spot
+                                     #   (-0.15,-0.45) was 0.21 m from
+                                     #   franka_s's base, inside its parked
+                                     #   fold, which nudged the wood into
+                                     #   the dead zone and FAILED the task  # tools sw: ur_w direct (UR-only)
 }
 
 
@@ -133,6 +147,7 @@ def main():
         cast, seed=args_cli.seed,
         designed=(DESIGNED if args_cli.layout == "designed" else None))
     validate_layout(spawns, cast)          # belt and braces
+    verify_basket_capacity([f"ycb_{n}" for n in cast])
     names = []
     for x, y in spawns:
         names.append(engine.activate_object(x, y))
@@ -146,7 +161,7 @@ def main():
             coord.submit(name, oracle_dest(cat))
             print(f"[ycb] {name:>16} is {cat:>11} -> {CATEGORY_BASKET[cat]}")
 
-    for t in range(60000):
+    for t in range(args_cli.max_ticks):
         coord.tick()
         cell.tick(render=args_cli.record or (t % 4 == 0))
         if t % 1200 == 0:
@@ -154,6 +169,11 @@ def main():
             print(f"[ycb] tick {t:>6}  tasks left {todo}")
         if not coord.pending():
             break
+    else:
+        left = [k for k in coord.pool if not k.done and not k.failed]
+        print(f"\n[ycb] TICK LIMIT ({args_cli.max_ticks}) reached with "
+              f"{len(left)} task(s) unfinished: "
+              f"{[(k.id, k.obj) for k in left]}", flush=True)
 
     print("\n[ycb] RESULT")
     correct = 0
@@ -170,8 +190,8 @@ def main():
           f"requeues={coord.m.requeued}, "
           f"blocked_ticks={sum(coord.m.blocked.values())}")
     print(f"[ycb] VERDICT: {'PASS' if correct == len(names) else 'CHECK'}")
-    from episode_logger import EpisodeLogger
-    from state_builder import PROMPT_VERSION
+    from instrumentation.episode_logger import EpisodeLogger
+    from core.decision.state_builder import PROMPT_VERSION
     EpisodeLogger(seed=args_cli.seed, layout=args_cli.layout,
                   allocator=args_cli.allocator,
                   condition=(alloc.condition if alloc is not None else None),

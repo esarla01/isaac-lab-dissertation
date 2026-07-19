@@ -7,6 +7,7 @@ keys mask (H, W bool), xs (W,), ys (H,).
 
 import os
 
+import math
 import numpy as np
 
 from core.cell import cell_config as C
@@ -34,7 +35,18 @@ class ZoneMap:
         iy = int(np.argmin(np.abs(self.ys - y)))
         return iy, ix
 
+    # Measured feasibility deny-list. EMPTY as of 2026-07-19: the single
+    # entry (franka_s -> tools basket) was based on a contaminated probe
+    # measurement. Arm.tuck() was a no-op for Frankas, so that trial began
+    # from a stalled posture; the diagnostic (out/probe_diag.json) shows
+    # the same target ARRIVES in 106 ticks from a genuine tuck. The
+    # mechanism stays so future MEASURED corrections have a home.
+    PROBE_DENY = {}
+
     def reachable(self, arm, x, y):
+        for dx, dy, r in self.PROBE_DENY.get(arm, ()):
+            if math.hypot(x - dx, y - dy) <= r:
+                return False
         iy, ix = self._index(x, y)
         return bool(self.masks[arm][iy, ix])
 
