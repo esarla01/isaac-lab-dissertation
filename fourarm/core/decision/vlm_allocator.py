@@ -177,7 +177,8 @@ class VLMAllocator:
         self._sig = None                    # (idle arms, ready task ids) at last consult
         self._cached = None                 # (task_id, arm, target, subtask)
         self.log = []                       # per-round outcome records
-        self.stats = {"calls": 0, "valid_first": 0, "valid_after_feedback": 0,
+        self.stats = {"region_mismatches": 0,
+                      "calls": 0, "valid_first": 0, "valid_after_feedback": 0,
                       "fallback": 0, "noop": 0, "errors": 0,
                       "rule_assigned": 0, "oracle_resolved": 0,
                       "unnecessary_pad": 0, "latency_ms_total": 0.0}
@@ -256,6 +257,31 @@ class VLMAllocator:
                          "via_pad": decision.get("via_pad"),
                          "latency_ms": round(latency_ms, 1),
                          "reason": decision.get("reason", "")}
+                # Region-declaration quality (measured, never vetoed):
+                # compare the model's declared zones with the true zones
+                # its assignment occupies (object zone + actual target
+                # zone, the pad when routed via one). A wrong or missing
+                # declaration is stamped and counted, not rejected: the
+                # physical locks own safety, and whether the model can
+                # reason spatially about its own assignment is itself a
+                # thesis measurement.
+                from core.cell.locks import zone_of
+                required = None
+                if task_obj is not None and target is not None:
+                    p = coord.cell.scene[task_obj.obj].data.root_pos_w[0]
+                    required = sorted({zone_of(float(p[0]), float(p[1])),
+                                       zone_of(target[0], target[1])})
+                declared = decision.get("regions")
+                if isinstance(declared, list):
+                    declared = sorted({str(z).lower() for z in declared})
+                else:
+                    declared = None
+                entry["regions_declared"] = declared
+                entry["regions_required"] = required
+                if required is not None:
+                    entry["region_mismatch"] = declared != required
+                    if declared != required:
+                        self.stats["region_mismatches"] += 1
                 # Efficiency is measured, never vetoed: a pad route the
                 # chosen arm did not need is valid but wasteful; count it.
                 if decision.get("via_pad") not in (None, "null") \
@@ -328,12 +354,28 @@ class VLMAllocator:
                 if direct_ever:
                     return None, None, None
             if arm is not None:              # the rescue is never silent
-                self.stats["rule_assigned"] += 1
-                self.log.append({"round": getattr(coord, "_assign_round", 0),
-                                 "result": "rule_assigned",
-                                 "task_id": task.id, "arm": arm,
-                                 "arm_by": "rule",
-                                 "dest_by": task.dest_by})
+                # ... but it must not be REPEATED either. While a handover
+                # leg's pad is occupied, the coordinator re-runs allocation
+                # every tick and lands here each time; one blocked episode
+                # once produced 33 identical entries and inflated
+                # rule_assigned from ~3 to 35, breaking the stats
+                # arithmetic analyze.py depends on. Consecutive identical
+                # rescues fold into ONE entry with a repeats counter; the
+                # stat counts unique rescues.
+                last = self.log[-1] if self.log else None
+                if (last is not None
+                        and last.get("result") == "rule_assigned"
+                        and last.get("task_id") == task.id
+                        and last.get("arm") == arm):
+                    last["repeats"] = last.get("repeats", 1) + 1
+                else:
+                    self.stats["rule_assigned"] += 1
+                    self.log.append({"round": getattr(coord,
+                                                      "_assign_round", 0),
+                                     "result": "rule_assigned",
+                                     "task_id": task.id, "arm": arm,
+                                     "arm_by": "rule",
+                                     "dest_by": task.dest_by})
             return arm, target, sub
         if self._cached[0] in ("noop", "consumed"):   # nothing (more) this round
             return None, None, None

@@ -144,6 +144,10 @@ TUCK_RAISE = 0.18                     # rise this far above hover BEFORE
                                       # at hover+0.18 the arc clears the
                                       # tallest cast object (~0.20 m) with
                                       # more than 20 cm to spare
+RECOVER_MAX_TICKS = 900               # budget for the in-place recovery
+                                      # tuck (the verified reset takes
+                                      # ~900 ticks worst case in the
+                                      # diagnostic)
 MAX_HOME_FAILS = 3                    # consecutive GO_HOME aborts before an
                                       # arm gives up, frees its zones, and
                                       # parks disabled (liveness: a trapped

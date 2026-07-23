@@ -206,6 +206,19 @@ class Arm:
             q[:, ids[0]] = val
         self.clear_goal()
         self.robot.set_joint_position_target(q)
+        self._tuck_q = q                     # remembered so tuck_settled()
+                                             # can VERIFY arrival (rule 18:
+                                             # fixed-duration resets lie)
+
+    def tuck_settled(self, tol=0.05):
+        """True once every joint is within tol of the last tuck target
+        (or no tuck was ever commanded)."""
+        if getattr(self, "_tuck_q", None) is None:
+            return True
+        import torch
+        q = self.robot.data.joint_pos[0, self.joint_ids]
+        target = self._tuck_q[0, self.joint_ids]
+        return bool(torch.max(torch.abs(q - target)) < tol)
 
     # ----------------------------------------------------------- disruption --
     def disable(self, drop=True):

@@ -1,0 +1,1331 @@
+{
+ "meta": {
+  "seed": 0,
+  "layout": "designed",
+  "allocator": "vlm",
+  "condition": "A",
+  "prompt_version": "2026-07-20a",
+  "scene": "ycb",
+  "objects": 11,
+  "started_utc": "2026-07-20T14:59:17Z",
+  "schema_version": 2,
+  "finished_utc": "2026-07-20T14:59:17Z",
+  "verdict": "PASS"
+ },
+ "summary": {
+  "verdict": "PASS",
+  "sorted": "11/11",
+  "makespan_ticks": 2102,
+  "tasks_done": 14,
+  "tasks_failed": 0,
+  "requeued": 0,
+  "contended_claims": 7,
+  "blocked_ticks_total": 593,
+  "events_summary": {
+   "near_miss": 3,
+   "place_fallback": 1
+  }
+ },
+ "objects": [
+  {
+   "name": "ycb_soup_can",
+   "category": "food",
+   "dist_cm": 15.2,
+   "sorted": true
+  },
+  {
+   "name": "ycb_banana",
+   "category": "food",
+   "dist_cm": 11.8,
+   "sorted": true
+  },
+  {
+   "name": "ycb_gelatin_box",
+   "category": "food",
+   "dist_cm": 14.9,
+   "sorted": true
+  },
+  {
+   "name": "ycb_meat_can",
+   "category": "food",
+   "dist_cm": 15.8,
+   "sorted": true
+  },
+  {
+   "name": "ycb_mustard",
+   "category": "food",
+   "dist_cm": 5.0,
+   "sorted": true
+  },
+  {
+   "name": "ycb_mug",
+   "category": "kitchenware",
+   "dist_cm": 13.0,
+   "sorted": true
+  },
+  {
+   "name": "ycb_mug2",
+   "category": "kitchenware",
+   "dist_cm": 13.6,
+   "sorted": true
+  },
+  {
+   "name": "ycb_bowl",
+   "category": "kitchenware",
+   "dist_cm": 8.4,
+   "sorted": true
+  },
+  {
+   "name": "ycb_power_drill",
+   "category": "tools",
+   "dist_cm": 14.9,
+   "sorted": true
+  },
+  {
+   "name": "ycb_large_clamp",
+   "category": "tools",
+   "dist_cm": 14.9,
+   "sorted": true
+  },
+  {
+   "name": "ycb_wood_block",
+   "category": "tools",
+   "dist_cm": 14.4,
+   "sorted": true
+  }
+ ],
+ "per_arm": {
+  "franka_s": {
+   "completed_legs": 1,
+   "blocked_ticks": 0
+  },
+  "franka_n": {
+   "completed_legs": 3,
+   "blocked_ticks": 150
+  },
+  "ur_w": {
+   "completed_legs": 6,
+   "blocked_ticks": 332
+  },
+  "ur_e": {
+   "completed_legs": 4,
+   "blocked_ticks": 111
+  }
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "ycb_soup_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 246,
+   "wait_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw"
+   ]
+  },
+  {
+   "id": 1,
+   "object": "ycb_banana",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 675,
+   "wait_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "nw"
+   ]
+  },
+  {
+   "id": 2,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 733,
+   "done_tick": 1310,
+   "wait_ticks": 733,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "nw"
+   ]
+  },
+  {
+   "id": 3,
+   "object": "ycb_meat_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 272,
+   "done_tick": 878,
+   "wait_ticks": 272,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw",
+    "sw"
+   ]
+  },
+  {
+   "id": 4,
+   "object": "ycb_mustard",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1215,
+   "done_tick": 1507,
+   "wait_ticks": 1215,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw",
+    "sw"
+   ]
+  },
+  {
+   "id": 5,
+   "object": "ycb_mug",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 733,
+   "done_tick": 1055,
+   "wait_ticks": 733,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne"
+   ]
+  },
+  {
+   "id": 6,
+   "object": "ycb_mug2",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1079,
+   "done_tick": 1320,
+   "wait_ticks": 1079,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne"
+   ]
+  },
+  {
+   "id": 7,
+   "object": "ycb_bowl",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1370,
+   "done_tick": 2101,
+   "wait_ticks": 1370,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne",
+    "nw"
+   ]
+  },
+  {
+   "id": 8,
+   "object": "ycb_power_drill",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1534,
+   "done_tick": 1774,
+   "wait_ticks": 1534,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "sw"
+   ]
+  },
+  {
+   "id": 9,
+   "object": "ycb_large_clamp",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1799,
+   "done_tick": 2090,
+   "wait_ticks": 1799,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "sw"
+   ]
+  },
+  {
+   "id": 10,
+   "object": "ycb_wood_block",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 904,
+   "done_tick": 1190,
+   "wait_ticks": 904,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "sw"
+   ]
+  },
+  {
+   "id": 11,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 436,
+   "wait_ticks": 0,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "ne"
+   ]
+  },
+  {
+   "id": 12,
+   "object": "ycb_mustard",
+   "dest": [
+    -0.42,
+    -0.28
+   ],
+   "dest_by": "rule",
+   "arm": "franka_s",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 460,
+   "claim_tick": 460,
+   "done_tick": 1029,
+   "wait_ticks": 0,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "se",
+    "sw"
+   ]
+  },
+  {
+   "id": 13,
+   "object": "ycb_large_clamp",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 1344,
+   "claim_tick": 1344,
+   "done_tick": 1712,
+   "wait_ticks": 0,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "se"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "tick": 295,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.226,
+   "ee_pos": {
+    "ur_e": [
+     0.1,
+     -0.01,
+     1.26
+    ],
+    "franka_s": [
+     0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_e": "TO_PLACE",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_e": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 495,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.239,
+   "ee_pos": {
+    "ur_e": [
+     0.52,
+     -0.17,
+     1.35
+    ],
+    "franka_s": [
+     0.47,
+     -0.31,
+     1.16
+    ]
+   },
+   "states": {
+    "ur_e": "IDLE",
+    "franka_s": "TO_PICK"
+   },
+   "locks": {
+    "ur_e": [],
+    "franka_s": [
+     "se"
+    ]
+   }
+  },
+  {
+   "tick": 765,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_n"
+   ],
+   "ee_dist_m": 0.22,
+   "ee_pos": {
+    "ur_e": [
+     0.36,
+     0.28,
+     1.2
+    ],
+    "franka_n": [
+     0.19,
+     0.37,
+     1.09
+    ]
+   },
+   "states": {
+    "ur_e": "TO_PICK",
+    "franka_n": "TO_PICK"
+   },
+   "locks": {
+    "ur_e": [
+     "ne"
+    ],
+    "franka_n": [
+     "center"
+    ]
+   }
+  },
+  {
+   "tick": 1392,
+   "type": "place_fallback",
+   "object": "ycb_mustard",
+   "near": [
+    -0.7,
+    0.5
+   ]
+  }
+ ],
+ "locks": {
+  "by_zone": {
+   "nw": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "center": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "ne": {
+    "acquires": 4,
+    "reserves": 4
+   },
+   "sw": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "se": {
+    "acquires": 2,
+    "reserves": 2
+   }
+  },
+  "ledger": [
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 121,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 232,
+    "action": "release",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 233,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 246,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 246,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 272,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 272,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 272,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 374,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 436,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 460,
+    "action": "reserve",
+    "zone": "se",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 460,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 460,
+    "action": "acquire",
+    "zone": "se",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 659,
+    "action": "release",
+    "zone": "se",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 660,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 675,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 676,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 733,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 733,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 733,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 733,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 733,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 878,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 904,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 904,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 934,
+    "action": "release",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 935,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 935,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1029,
+    "action": "release",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 1040,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1041,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1055,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1079,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1079,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1190,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1215,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1215,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1215,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1310,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1320,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1326,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1327,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1344,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1344,
+    "action": "reserve",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1344,
+    "action": "acquire",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1370,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1370,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1460,
+    "action": "release",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1461,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1507,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1507,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1534,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1534,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1654,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1655,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1712,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1774,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1799,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1799,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1799,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1931,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1932,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2090,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2101,
+    "action": "release",
+    "zone": "ne",
+    "arm": "franka_n"
+   }
+  ]
+ },
+ "metrics": {
+  "wait_ticks_mean": 688.5,
+  "wait_ticks_max": 1799,
+  "sorted_correct": 11,
+  "sorted_total": 11,
+  "model_latency_ms_mean": 3990.1,
+  "min_arm_distance_m": {
+   "ur_w|ur_e": 0.584,
+   "ur_w|franka_s": 0.317,
+   "ur_w|franka_n": 0.347,
+   "ur_e|franka_s": 0.212,
+   "ur_e|franka_n": 0.202,
+   "franka_s|franka_n": 0.357
+  }
+ },
+ "allocator": {
+  "stats": {
+   "region_mismatches": 0,
+   "calls": 41,
+   "valid_first": 7,
+   "valid_after_feedback": 3,
+   "fallback": 6,
+   "noop": 8,
+   "errors": 0,
+   "rule_assigned": 4,
+   "oracle_resolved": 5,
+   "unnecessary_pad": 0,
+   "latency_ms_total": 163593.9
+  },
+  "log": [
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 0,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4613.0,
+    "reason": "ur_w can reach the ycb_soup_can in nw and deliver it to basket_food in the same zone.",
+    "regions_declared": [
+     "nw"
+    ],
+    "regions_required": [
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 1,
+    "arm": "franka_n",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 7297.4,
+    "reason": "The banana is delicate and must be handled by a franka arm; it can be placed in the food basket.",
+    "regions_declared": [
+     "center",
+     "nw"
+    ],
+    "regions_required": [
+     "center",
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1,
+    "result": "fallback",
+    "latency_ms": 8544.8,
+    "last_reason": "arm ur_w is not idle"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "noop",
+    "latency_ms": 7073.6
+   },
+   {
+    "round": 273,
+    "result": "valid_first",
+    "task_id": 3,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3726.1,
+    "reason": "ur_w can reach ycb_meat_can in sw and deliver it to basket_food in nw.",
+    "regions_declared": [
+     "nw",
+     "sw"
+    ],
+    "regions_required": [
+     "nw",
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 273,
+    "result": "noop",
+    "latency_ms": 6964.7
+   },
+   {
+    "round": 438,
+    "result": "noop",
+    "latency_ms": 7158.0
+   },
+   {
+    "round": 461,
+    "result": "fallback",
+    "latency_ms": 7234.8,
+    "last_reason": "arm ur_e cannot reach both the object and destination; a handover pad is needed"
+   },
+   {
+    "round": 461,
+    "result": "rule_assigned",
+    "task_id": 4,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 461,
+    "result": "noop",
+    "latency_ms": 5670.1
+   },
+   {
+    "round": 734,
+    "result": "fallback",
+    "latency_ms": 8236.6,
+    "last_reason": "arm franka_n cannot grasp object ycb_mug"
+   },
+   {
+    "round": 734,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "franka_n",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 734,
+    "result": "valid_first",
+    "task_id": 5,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 3694.0,
+    "reason": "ur_e can reach ycb_mug and place it in the kitchenware basket.",
+    "regions_declared": [
+     "ne"
+    ],
+    "regions_required": [
+     "ne"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 905,
+    "result": "valid_after_feedback",
+    "task_id": 10,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 12125.4,
+    "reason": "ur_w is idle and can reach ycb_wood_block and deliver it directly to the tools basket in the sw zone.",
+    "regions_declared": [
+     "center",
+     "sw"
+    ],
+    "regions_required": [
+     "center",
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1080,
+    "result": "valid_after_feedback",
+    "task_id": 6,
+    "arm": "ur_e",
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 8857.0,
+    "reason": "ur_e can reach ycb_mug2 and place it in the kitchenware basket at (0.7, 0.5), both within its reach.",
+    "regions_declared": [
+     "ne"
+    ],
+    "regions_required": [
+     "ne"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1112,
+    "result": "fallback",
+    "latency_ms": 7116.8,
+    "last_reason": "arm franka_s cannot reach both the object and destination; a handover pad is needed"
+   },
+   {
+    "round": 1216,
+    "result": "valid_first",
+    "task_id": 4,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 10877.5,
+    "reason": "ur_w can reach both ycb_mustard at pad_sw and its destination in nw zone.",
+    "regions_declared": [
+     "nw",
+     "sw"
+    ],
+    "regions_required": [
+     "nw",
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1216,
+    "result": "noop",
+    "latency_ms": 7100.7
+   },
+   {
+    "round": 1345,
+    "result": "fallback",
+    "latency_ms": 7103.5,
+    "last_reason": "arm ur_e cannot reach both the object and destination; a handover pad is needed"
+   },
+   {
+    "round": 1345,
+    "result": "rule_assigned",
+    "task_id": 9,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1346,
+    "result": "noop",
+    "latency_ms": 6171.3
+   },
+   {
+    "round": 1371,
+    "result": "valid_first",
+    "task_id": 7,
+    "arm": "franka_n",
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 3525.1,
+    "reason": "franka_n can reach both the ycb_bowl in nw and its destination in ne.",
+    "regions_declared": [
+     "ne",
+     "nw"
+    ],
+    "regions_required": [
+     "ne",
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1371,
+    "result": "noop",
+    "latency_ms": 6716.0
+   },
+   {
+    "round": 1535,
+    "result": "valid_first",
+    "task_id": 8,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 3462.6,
+    "reason": "ur_w can reach both the ycb_power_drill and its destination in sw zone.",
+    "regions_declared": [
+     "sw"
+    ],
+    "regions_required": [
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1714,
+    "result": "noop",
+    "latency_ms": 6694.9
+   },
+   {
+    "round": 1739,
+    "result": "fallback",
+    "latency_ms": 6812.9,
+    "last_reason": "the object is already at pad center; a handover through it would move nothing. Assign an arm that can deliver directly, or wait (task_id -1) for one to free up"
+   },
+   {
+    "round": 1800,
+    "result": "valid_after_feedback",
+    "task_id": 9,
+    "arm": "ur_w",
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 6817.0,
+    "reason": "ur_w can directly reach both the object at center pad and the destination in sw zone.",
+    "regions_declared": [
+     "center",
+     "sw"
+    ],
+    "regions_required": [
+     "center",
+     "sw"
+    ],
+    "region_mismatch": false
+   }
+  ]
+ }
+}

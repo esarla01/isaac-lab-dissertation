@@ -128,6 +128,9 @@ def build_state(coord, engine, tick, baskets=None):
         "tasks_completed": completed_count,
         "tasks_failed": failed_count,
         "zone_locks": dict(coord.locks.holder),
+        "zone_inbound": {z: list(q) for z, q in
+                         getattr(coord.locks, "reservations", {}).items()
+                         if q},
         "recent_events": events,
         "metrics": {"blocked_ticks": dict(coord.m.blocked),
                     "requeued": coord.m.requeued},
@@ -157,7 +160,7 @@ def grab_frame_b64(scene, camera="table_cam"):
 # Bumped on ANY wording change to the prompts below or the feedback
 # re-prompt in vlm_allocator. Recorded in every episode JSON so runs are
 # attributable to an exact prompt. Freeze this before experiments.
-PROMPT_VERSION = "2026-07-13a"
+PROMPT_VERSION = "2026-07-20a"   # zone occupancy in state; "regions" declaration in the answer
 
 SYSTEM_PROMPT = """You are the task allocator for a four-arm robotic cell.
 
@@ -178,7 +181,15 @@ wait (task_id -1) until one is idle. Objects marked "delicate" require a
 force-controlled grasp: only arms with "delicate_ok" true may handle them,
 including every leg of a handover. Zones (center disc r={cr} m plus quadrants nw/ne/sw/se) are
 mutually exclusive workspaces; prefer allocations that avoid making arms
-queue for the same zone. Disabled arms cannot move and their bodies block
+queue for the same zone. The state shows each zone's occupancy:
+"zone_locks" lists current holders and "zone_inbound" lists arms already
+assigned work heading into a zone. In every assignment answer, ALSO
+declare the zones your chosen assignment will occupy as "regions": the
+zone containing the object and the zone containing its target (the pad if
+you answer via_pad, otherwise the destination). A zone is the center disc
+if the point is within r={cr} m of the origin, else the quadrant named by
+the point's signs (x>=0,y>=0 is ne; x>=0,y<0 is se; x<0,y>=0 is nw;
+x<0,y<0 is sw). Disabled arms cannot move and their bodies block
 the space where they froze. Tasks marked in_progress or waiting are already
 being handled: never reassign them. Choose only among queued tasks for an
 idle arm. If no queued task can be assigned to any idle arm right now,
@@ -194,7 +205,9 @@ to reach both the object and that basket.
 Answer ONLY with JSON, no prose:
 {{"task_id": <int>, "arm": "<arm name>", "via_pad": "<pad name or null>",
   "basket": "<basket name, or null if the task already has a destination>",
-  "reason": "<one short sentence>"}}"""
+  "regions": ["<zone>", "<zone>"],
+  "reason": "<one short sentence>"}}
+For a noop (task_id -1) omit "regions" or use []."""
 
 
 def system_prompt():
@@ -254,6 +267,7 @@ def parse_decision(text):
         return None
     if "task_id" in d and "arm" in d:
         d.setdefault("via_pad", None)
+        d.setdefault("regions", None)
         return d
     return None
 

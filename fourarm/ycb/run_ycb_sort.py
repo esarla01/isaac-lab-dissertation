@@ -44,9 +44,16 @@ parser.add_argument("--layout", default="designed",
                          "auto-places any cast object it doesn't name). "
                          "seeded: fully generated from --seed, the same "
                          "generator the experiment matrix uses")
+parser.add_argument("--disruptions", default="none",
+                    help="disruption profile passed to the engine "
+                         "(e.g. none, mixed)")
+parser.add_argument("--out-name", default=None,
+                    help="episode JSON filename (for the matrix runner's "
+                         "resumability); default keeps the timestamp name")
 parser.add_argument("--seed", type=int, default=0,
                     help="layout seed (also recorded in the episode JSON)")
-parser.add_argument("--allocator", default="oracle", choices=["oracle", "vlm"],
+parser.add_argument("--allocator", default="oracle",
+                    choices=["oracle", "vlm", "b2", "opt"],
                     help="oracle: destinations from the category table (rule "
                          "baseline). vlm: the model chooses each basket")
 AppLauncher.add_app_launcher_args(parser)
@@ -121,7 +128,8 @@ def main():
     cell = Cell(sim, scene, arms)
     if args_cli.record:
         cell.recorder = Recorder("out/ycb_sort.mp4", every=2, fps=30)
-    engine = DisruptionEngine(scene, arms, pool, seed=0, profile="none",
+    engine = DisruptionEngine(scene, arms, pool, seed=args_cli.seed,
+                              profile=args_cli.disruptions,
                               device=sim.device, spawn_specs=spawn_specs())
     zonemap = ZoneMap()
     cell.settle()
@@ -134,6 +142,20 @@ def main():
                                  category_of(t.obj)))
         coord = Coordinator(cell, zonemap, allocate=alloc, engine=engine)
         holder["c"] = coord
+    elif args_cli.allocator == "opt":
+        from core.decision.optimal_allocator import OptimalAllocator
+        holder = {}
+        opt = OptimalAllocator(lambda: holder["c"],
+                               dest_resolver=lambda t: oracle_dest(
+                                   category_of(t.obj)))
+        coord = Coordinator(cell, zonemap, allocate=opt, engine=engine)
+        holder["c"] = coord
+        alloc = opt                    # logger records stats + matrix log
+    elif args_cli.allocator == "b2":
+        from core.control.tasks import make_contention_aware_allocate
+        alloc = None
+        coord = Coordinator(cell, zonemap, engine=engine)
+        coord.allocate = make_contention_aware_allocate(coord.locks)
     else:
         alloc = None
         coord = Coordinator(cell, zonemap, engine=engine)
@@ -171,12 +193,16 @@ def main():
             break
     else:
         left = [k for k in coord.pool if not k.done and not k.failed]
-        print(f"\n[ycb] TICK LIMIT ({args_cli.max_ticks}) reached with "
-              f"{len(left)} task(s) unfinished: "
-              f"{[(k.id, k.obj) for k in left]}", flush=True)
+        coord.event("tick_limit",
+                    text=(f"\n[ycb] TICK LIMIT ({args_cli.max_ticks}) "
+                          f"reached with {len(left)} task(s) unfinished: "
+                          f"{[(k.id, k.obj) for k in left]}"),
+                    limit=args_cli.max_ticks,
+                    unfinished=[[k.id, k.obj] for k in left])
 
     print("\n[ycb] RESULT")
     correct = 0
+    objects_report = []
     for name in names:
         cat = category_of(name)
         bx, by = oracle_dest(cat)
@@ -184,12 +210,16 @@ def main():
         d = math.hypot(float(p[0]) - bx, float(p[1]) - by)
         ok = d < CATCH_RADIUS
         correct += ok
+        objects_report.append({"name": name, "category": cat,
+                               "dist_cm": round(d * 100, 1),
+                               "sorted": bool(ok)})
         print(f"  {name:>16} ({cat:>11}): {d*100:5.1f} cm from its basket  "
               f"{'SORTED' if ok else 'MISPLACED'}")
+    verdict = "PASS" if correct == len(names) else "CHECK"
     print(f"\n[ycb] {correct}/{len(names)} objects in the right basket, "
           f"requeues={coord.m.requeued}, "
           f"blocked_ticks={sum(coord.m.blocked.values())}")
-    print(f"[ycb] VERDICT: {'PASS' if correct == len(names) else 'CHECK'}")
+    print(f"[ycb] VERDICT: {verdict}")
     from instrumentation.episode_logger import EpisodeLogger
     from core.decision.state_builder import PROMPT_VERSION
     EpisodeLogger(seed=args_cli.seed, layout=args_cli.layout,
@@ -197,7 +227,8 @@ def main():
                   condition=(alloc.condition if alloc is not None else None),
                   prompt_version=PROMPT_VERSION, scene="ycb",
                   objects=len(names)).finish(
-        coord, alloc=alloc,
+        coord, alloc=alloc, objects=objects_report, verdict=verdict,
+        filename=args_cli.out_name,
         extra_metrics={"sorted_correct": int(correct),
                        "sorted_total": len(names)})
     if alloc is not None:

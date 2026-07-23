@@ -47,6 +47,16 @@ class Task:
     submit_tick: int | None = None
     claim_tick: int | None = None       # first claim only
     done_tick: int | None = None
+    kind: str = "primary"               # 'primary' | 'handover_leg' (set by
+                                        # the coordinator when it authors a
+                                        # pad leg); makes the tasks table
+                                        # self-explanatory in the JSON
+    required_zones: list = field(default_factory=list)
+                                        # spatial footprint declared at claim
+                                        # time (pick zone + target zone):
+                                        # every decision's zone needs are
+                                        # stated when made and auditable
+                                        # against the lock ledger after
 
 
 # ---------------------------------------------------------------------------
@@ -101,6 +111,77 @@ def rule_based_allocate(task, obj_xy, idle_arms, zonemap):
         sub = Task(obj=task.obj, dest=(px, py))
         return min(first, key=lambda a: dist(a, obj_xy)), (px, py), sub
     return None, None, None
+
+
+def make_contention_aware_allocate(locks):
+    """B2: the contention-aware rule baseline. B1 with EXACTLY one added
+    preference: among feasible options, take an uncontended one if any
+    exists; only settle for a contended one when there is no alternative.
+    It PREFERS, never waits, so it can never starve anything B1 would
+    serve. It reads the same occupancy information the VLM sees in its
+    state (holders + inbound reservations), which is what makes the
+    three-way comparison fair.
+
+    Pre-registered hypothesis (2026-07-20, from the ledger-replay study):
+    on the designed layout B2 should equal B1 exactly, because contention
+    there is structural (the nw food corridor + the opening burst) and
+    feasibility leaves nothing to route around; that equality is B2's
+    regression test. Its live test is seeded layouts and disruption
+    profiles, where allocation freedom actually exists. If it never
+    separates from B1 anywhere, that is an honest null: contention in
+    this cell is geometry-dominated.
+    """
+    from core.cell.locks import zone_of
+
+    def uncontended(arm, spots):
+        return not any(locks.is_contended(zone_of(x, y), arm)
+                       for x, y in spots)
+
+    def allocate(task, obj_xy, idle_arms, zonemap):
+        arm, target, sub = rule_based_allocate(task, obj_xy, idle_arms,
+                                               zonemap)
+        if arm is None:
+            return arm, target, sub
+        spots = [obj_xy, target]
+        if uncontended(arm, spots):
+            return arm, target, sub          # B1's choice is already clean
+        # B1's pick is contended: is there a feasible CLEAN alternative?
+        def dist(a):
+            b = C.ARMS[a]["pos"]
+            return math.hypot(obj_xy[0] - b[0], obj_xy[1] - b[1])
+        capable = [a for a in idle_arms if C.can_grasp(a, task.obj)]
+        if sub is None:                      # direct assignment
+            clean = [a for a in capable if a != arm
+                     and zonemap.reachable(a, *obj_xy)
+                     and zonemap.reachable(a, *task.dest)
+                     and uncontended(a, spots)]
+            if clean:
+                return min(clean, key=dist), task.dest, None
+        else:                                # handover: try a cleaner pad
+            d_dest = math.hypot(obj_xy[0] - task.dest[0],
+                                obj_xy[1] - task.dest[1])
+            for pad, spec in sorted(
+                    C.EXCHANGE_PADS.items(),
+                    key=lambda kv: math.hypot(kv[1]["pos"][0] - task.dest[0],
+                                              kv[1]["pos"][1] - task.dest[1])):
+                px, py = spec["pos"]
+                if math.hypot(obj_xy[0] - px, obj_xy[1] - py) < C.PAD_SKIP_RADIUS:
+                    continue
+                if math.hypot(px - task.dest[0], py - task.dest[1]) >= d_dest - 0.05:
+                    continue
+                first = [a for a in capable
+                         if zonemap.reachable(a, *obj_xy)
+                         and zonemap.reachable(a, px, py)
+                         and uncontended(a, [obj_xy, (px, py)])]
+                second = [a for a in C.ARMS if C.can_grasp(a, task.obj)
+                          and zonemap.reachable(a, px, py)
+                          and zonemap.reachable(a, *task.dest)]
+                second = [a for a in second if a not in first or len(first) > 1]
+                if first and second:
+                    return (min(first, key=dist), (px, py),
+                            Task(obj=task.obj, dest=(px, py)))
+        return arm, target, sub              # nothing cleaner: B1's choice
+    return allocate
 
 
 # ---------------------------------------------------------------------------
@@ -169,11 +250,27 @@ class ArmAgent:
         self._blocked = 0
         self._place_at = None      # chosen set-down spot, held during descent
         self._home_fails = 0       # consecutive failed attempts to reach home
+        self._recover_used = False # the one in-place recovery tuck per life
 
     # ------------------------------------------------------------- claims --
     def claim(self, task, target):
         task.claimed = True
         self._place_at = None
+        # Declare the task's spatial footprint as inbound reservations:
+        # advisory visibility for contention-aware allocation (B2, VLM
+        # state), audited via the lock ledger. The physical acquire layer
+        # is untouched.
+        zones_needed = []
+        p = self.scene[task.obj].data.root_pos_w[0]   # same access as obj_xy
+        zones_needed.append(zone_of(float(p[0]), float(p[1])))
+        if target is not None:
+            zones_needed.append(zone_of(target[0], target[1]))
+        task.required_zones = sorted(set(zones_needed))
+        if any(self.locks.is_contended(z, self.arm.name)
+               for z in task.required_zones):
+            self.m.contended_claims += 1
+        for z in task.required_zones:
+            self.locks.reserve(z, self.arm.name)
         task.arm = self.arm.name       # executor identity: without it, the
                                        # episode JSON cannot answer 'which
                                        # arm ran this task, and was it free
@@ -410,10 +507,15 @@ class ArmAgent:
                                  ospec.get("footprint_m", C.OBJECT_SIZE) / 2))
         dx, dy, ok = find_place_spot(halfw, occupied)
         if not ok:
-            print(f"[place] WARNING: no clear spot for "
-                  f"{self.task.obj if self.task else '?'} near "
-                  f"({tx:.2f},{ty:.2f}); using least-crowded fallback",
-                  flush=True)
+            line = (f"[place] WARNING: no clear spot for "
+                    f"{self.task.obj if self.task else '?'} near "
+                    f"({tx:.2f},{ty:.2f}); using least-crowded fallback")
+            if self.coord is not None:
+                self.coord.event("place_fallback", text=line,
+                                 object=self.task.obj if self.task else None,
+                                 near=[round(tx, 2), round(ty, 2)])
+            else:
+                print(line, flush=True)
         return tx + dx, ty + dy
 
     def _lower(self):
@@ -468,6 +570,18 @@ class ArmAgent:
             self.arm.set_goal(hx, hy, self._hover_z() + C.TUCK_RAISE)
             self.state, self._timer = "PRE_TUCK", 0
 
+    def _recover(self):
+        """In-place verified reset after repeated home failures: hold the
+        tuck targets until the joints verifiably arrive (or the budget
+        runs out), then attempt home once more. If home fails repeatedly
+        AGAIN, the give-up branch fires for real (recover is once per
+        life; _recover_used gates it)."""
+        settled = getattr(self.arm, "tuck_settled", lambda: True)()
+        if settled or self._timer >= C.RECOVER_MAX_TICKS:
+            hx, hy = C.HOME_XY[self.arm.name]
+            self.arm.set_goal(hx, hy, self._hover_z())
+            self.state, self._timer = "GO_HOME", 0
+
     def _pre_tuck(self):
         """Fold-high: the arm is at home, off the books (task complete,
         locks released), and rises before folding so the fold's low arc
@@ -476,6 +590,18 @@ class ArmAgent:
         if self._arrived():
             self.arm.clear_goal()
             self.arm.tuck()
+            self.state, self._timer = "SETTLING", 0
+
+    def _settling(self):
+        """The arm is NOT offered new work until its fold has verifiably
+        finished. Three episodes were lost to the same failure: a task
+        claimed 50-60 ticks into the fold launched the carry from a
+        half-reset posture and stalled at err ~0.79 (the bowl, twice
+        under VLM and once under opt). Gate IDLE on tuck_settled(); the
+        cost is a fraction of a second per task, uniformly for every
+        allocator column."""
+        settled = getattr(self.arm, "tuck_settled", lambda: True)()
+        if settled or self._timer >= C.RECOVER_MAX_TICKS:
             self.state = "IDLE"
 
     # ------------------------------------------------------------- aborts --
@@ -486,26 +612,69 @@ class ArmAgent:
         nominally freed. A disabled arm cannot move, so it releases
         immediately; being an obstacle is exactly what D3 is meant to test."""
         err = self.arm.error()
-        print(f"[coord] abort: arm={self.arm.name} "
-              f"task={self.task.id if self.task else None} "
-              f"obj={self.task.obj if self.task else None} "
-              f"state={self.state} timer={self._timer} "
-              f"err={f'{err:.3f}' if err is not None else 'n/a'}", flush=True)
+        line = (f"[coord] abort: arm={self.arm.name} "
+                f"task={self.task.id if self.task else None} "
+                f"obj={self.task.obj if self.task else None} "
+                f"state={self.state} timer={self._timer} "
+                f"err={f'{err:.3f}' if err is not None else 'n/a'}")
+        if self.coord is not None:
+            self.coord.event("abort", text=line, arm=self.arm.name,
+                             task=self.task.id if self.task else None,
+                             object=self.task.obj if self.task else None,
+                             state=self.state, timer=self._timer,
+                             err=round(err, 3) if err is not None else None)
+        else:
+            print(line, flush=True)
         self.arm.detach()
         self.arm.clear_goal()
         self._blocked = 0              # see claim(): never carry wait-debt
                                        # from one attempt into the next
         if self.task is not None:
+            # The task's intent dies with the abort: drop its inbound
+            # reservations now. Physical HOLDS still travel home with the
+            # arm (the rule above); only the advisory layer clears here.
+            for z in self.task.required_zones:
+                self.locks.unreserve(z, self.arm.name)
             self.task.claimed = False
             self.task.attempts += 1
             if self.task.attempts >= C.MAX_TASK_ATTEMPTS:
                 self.task.failed = True
-                print(f"[coord] task {self.task.id} FAILED after "
-                      f"{self.task.attempts} attempts", flush=True)
+                line = (f"[coord] task {self.task.id} FAILED after "
+                        f"{self.task.attempts} attempts")
+                if self.coord is not None:
+                    self.coord.event("task_failed", text=line,
+                                     task=self.task.id, object=self.task.obj,
+                                     attempts=self.task.attempts,
+                                     cause="attempts_exhausted")
+                else:
+                    print(line, flush=True)
             self.m.requeued += 1
             self.task = None
         if self.state in ("GO_HOME", "PRE_TUCK") and self.task is None:
             self._home_fails += 1
+            if (self._home_fails >= C.MAX_HOME_FAILS
+                    and not self._recover_used):
+                # Before declaring the arm dead, try the PROVEN cure once:
+                # a verified joint-space reset IN PLACE (no travel needed).
+                # Diagnostic T3 (out/probe_diag.json): a Franka stalled at
+                # err 0.39 toward this very target arrives in 103 ticks
+                # after such a reset. Zones stay held: the body is still
+                # physically there, and the attempt is bounded.
+                self._recover_used = True
+                line = (f"[coord] {self.arm.name} cannot reach home after "
+                        f"{self._home_fails} attempts: trying an in-place "
+                        f"recovery tuck before giving up")
+                if self.coord is not None:
+                    self.coord.event("recover_tuck", text=line,
+                                     arm=self.arm.name,
+                                     home_fails=self._home_fails)
+                else:
+                    print(line, flush=True)
+                self._home_fails = 0
+                self.arm.clear_goal()
+                self.arm.tuck()
+                self.state, self._timer = "RECOVER", 0
+                return
             if self._home_fails >= C.MAX_HOME_FAILS:
                 # The arm cannot physically return home (bad IK posture,
                 # wedged against geometry). Retrying forever while HOLDING
@@ -515,9 +684,15 @@ class ArmAgent:
                 # episode never terminated. Give up: free every zone and
                 # park disabled where it stands. The cell degrades to
                 # three arms instead of zero.
-                print(f"[coord] {self.arm.name} cannot reach home after "
-                      f"{self._home_fails} attempts: releasing zones and "
-                      f"parking DISABLED in place", flush=True)
+                line = (f"[coord] {self.arm.name} cannot reach home after "
+                        f"{self._home_fails} attempts: releasing zones and "
+                        f"parking DISABLED in place")
+                if self.coord is not None:
+                    self.coord.event("give_up", text=line,
+                                     arm=self.arm.name,
+                                     home_fails=self._home_fails)
+                else:
+                    print(line, flush=True)
                 self.arm.disabled = True
         else:
             self._home_fails = 0
@@ -540,6 +715,9 @@ class Metrics:
     completed: dict = field(default_factory=dict)   # arm -> legs completed
     requeued: int = 0
     makespan_ticks: int = 0
+    contended_claims: int = 0   # claims whose required zones were held or
+                                # reserved by another arm at claim time;
+                                # measured, never vetoed (guard principle)
 
 
 class Coordinator:
@@ -565,6 +743,12 @@ class Coordinator:
         # context (states, held locks) so collisions can be diagnosed from
         # the episode JSON instead of by squinting at video.
         self.prox_events = []
+        # Typed simulation-event timeline (schema v2): every noteworthy
+        # runtime occurrence is emitted ONCE through event(), which both
+        # prints the human line and appends the machine record. Closed
+        # vocabulary: abort, task_failed, give_up, near_miss,
+        # place_fallback, handover_wait, disruption, tick_limit.
+        self.sim_events = []
         self._prox_below: set = set()          # pairs currently under threshold
         self.min_pair_dist = {}                # pair -> closest ever (m)
 
@@ -575,6 +759,49 @@ class Coordinator:
             t.dest_by = "given"
         self.pool.append(t)
         return t
+
+    def event(self, etype, text=None, **fields):
+        """Emit once: append the typed record and (optionally) print the
+        human-readable line, so prints are a view of the log, never a
+        second source of truth."""
+        self.sim_events.append({"tick": self.m.makespan_ticks,
+                                "type": etype, **fields})
+        if text:
+            print(text, flush=True)
+
+    def _permanently_unallocatable(self, task):
+        """True only if NO non-disabled arm could serve the task's object
+        from its CURRENT position by any route: no direct-capable arm and
+        no progressing pad relay with a capable first and second arm.
+        Deliberately conservative: busy arms count as available (they
+        will free up), so temporary blockage never triggers this; only
+        geometry does (e.g. an object dropped inside the dead ring)."""
+        if task.dest is None or task.waiting_on is not None:
+            return False
+        p = self.cell.scene[task.obj].data.root_pos_w[0]
+        ox, oy = float(p[0]), float(p[1])
+        arms = [a for a in C.ARMS
+                if not (a in self.agents and self.agents[a].arm.disabled)]
+        capable = [a for a in arms if C.can_grasp(a, task.obj)]
+        if any(self.zonemap.reachable(a, ox, oy)
+               and self.zonemap.reachable(a, *task.dest) for a in capable):
+            return False
+        d_dest = math.hypot(ox - task.dest[0], oy - task.dest[1])
+        for pad, spec in C.EXCHANGE_PADS.items():
+            px, py = spec["pos"]
+            if math.hypot(ox - px, oy - py) < C.PAD_SKIP_RADIUS:
+                continue
+            if math.hypot(px - task.dest[0], py - task.dest[1]) >= d_dest - 0.05:
+                continue
+            first = any(self.zonemap.reachable(a, ox, oy)
+                        and self.zonemap.reachable(a, px, py)
+                        for a in capable)
+            second = any(self.zonemap.reachable(a, px, py)
+                         and self.zonemap.reachable(a, *task.dest)
+                         for a in capable)
+            if first and second:
+                return False
+        return True
 
     def _drain_disabled(self):
         for name, agent in self.agents.items():
@@ -600,6 +827,8 @@ class Coordinator:
                     # pad leg failed). Propagate the failure loudly.
                     task.failed = True
                     task.waiting_on = None
+                    self.event("task_failed", task=task.id,
+                               object=task.obj, cause="leg_failed")
                     print(f"[coord] task {task.id} FAILED: its handover leg "
                           f"failed", flush=True)
                     continue
@@ -623,6 +852,15 @@ class Coordinator:
                     can_dst = ([a for a in C.ARMS
                                 if self.zonemap.reachable(a, *task.dest)]
                                if task.dest is not None else "unassigned")
+                    if self._permanently_unallocatable(task):
+                        task.failed = True
+                        self.event("task_failed", task=task.id,
+                                   object=task.obj, cause="unreachable",
+                                   text=(f"[coord] task {task.id} "
+                                         f"({task.obj}) FAILED: no arm can "
+                                         f"reach it by any route from its "
+                                         f"current position"))
+                        continue
                     print(f"[coord] task {task.id} not allocatable now: "
                           f"obj({ox:.2f},{oy:.2f}) reachable by {can_obj}, "
                           f"dest{task.dest} reachable by {can_dst}, "
@@ -638,13 +876,17 @@ class Coordinator:
                     # like a zone denial; the pad frees, the task retries.
                     if (task.id, "pad") not in self._warned:
                         self._warned.add((task.id, "pad"))
-                        print(f"[coord] task {task.id}: pad {sub.dest} "
-                              f"occupied/reserved, handover waits", flush=True)
+                        self.event("handover_wait",
+                               text=(f"[coord] task {task.id}: pad "
+                                     f"{sub.dest} occupied/reserved, "
+                                     f"handover waits"),
+                               task=task.id, pad=list(sub.dest))
                     continue
                 task.waiting_on = sub.id
                 sub.submit_tick = self.m.makespan_ticks
                 if sub.dest_by is None:
                     sub.dest_by = "rule"   # pad picked by the rule's search
+                sub.kind = "handover_leg"
                 self.pool.append(sub)
                 self.agents[arm].claim(sub, sub.dest)
             else:

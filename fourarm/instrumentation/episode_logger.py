@@ -44,38 +44,98 @@ class EpisodeLogger:
             "done": t.done, "failed": t.failed, "attempts": t.attempts,
             "submit_tick": t.submit_tick, "claim_tick": t.claim_tick,
             "done_tick": t.done_tick, "wait_ticks": wait,
+            "kind": getattr(t, "kind", "primary"),
+            "waiting_on": getattr(t, "waiting_on", None),
+            "required_zones": list(getattr(t, "required_zones", [])),
         }
 
-    def finish(self, coord, alloc=None, extra_metrics=None, filename=None):
+    def finish(self, coord, alloc=None, extra_metrics=None, filename=None,
+               objects=None, verdict=None):
+        """Write the episode JSON (schema v2).
+
+        Sections: meta (identity + verdict), summary (the run at a
+        glance), objects (per-object final result), per_arm, tasks (life
+        stories incl. kind and waiting_on), events (typed, tick-sorted
+        timeline), locks (by_zone rollup + full ledger), metrics
+        (quality numbers), allocator (stats + decision log).
+
+        objects: optional list of {"name","category","dist_cm","sorted"}.
+        verdict: optional "PASS"/"CHECK" string from the run script.
+        All new arguments are optional: cube-era call sites work
+        unchanged and simply omit the sections.
+        """
+        extra = dict(extra_metrics or {})
         tasks = [self._task_record(t) for t in coord.pool]
         waits = [t["wait_ticks"] for t in tasks if t["wait_ticks"] is not None]
-        metrics = {
+
+        # ---- events: one tick-sorted typed timeline -----------------------
+        events = list(getattr(coord, "sim_events", []))
+        events += list(getattr(coord, "prox_events", []))
+        events += self.events
+        events.sort(key=lambda e: e.get("tick", 0))
+        counts = {}
+        for e in events:
+            counts[e.get("type", "note")] = counts.get(e.get("type", "note"), 0) + 1
+
+        # ---- summary: the run at a glance ---------------------------------
+        summary = {
+            "verdict": verdict,
+            "sorted": (f"{extra['sorted_correct']}/{extra['sorted_total']}"
+                       if "sorted_correct" in extra else None),
             "makespan_ticks": coord.m.makespan_ticks,
-            "blocked_ticks": dict(coord.m.blocked),
-            "blocked_ticks_total": sum(coord.m.blocked.values()),
-            "completed_legs": dict(coord.m.completed),
-            "requeued": coord.m.requeued,
             "tasks_done": sum(1 for t in coord.pool if t.done),
             "tasks_failed": sum(1 for t in coord.pool if t.failed),
+            "requeued": coord.m.requeued,
+            "contended_claims": getattr(coord.m, "contended_claims", 0),
+            "blocked_ticks_total": sum(coord.m.blocked.values()),
+            "events_summary": counts,
+        }
+
+        # ---- per-arm rollup (joins the old parallel dicts) ----------------
+        per_arm = {a: {"completed_legs": coord.m.completed.get(a, 0),
+                       "blocked_ticks": coord.m.blocked.get(a, 0)}
+                   for a in set(coord.m.completed) | set(coord.m.blocked)}
+
+        # ---- locks: rollup over the untouched ledger ----------------------
+        ledger = coord.locks.ledger if hasattr(coord.locks, "ledger") else []
+        by_zone = {}
+        for e in ledger:
+            z = by_zone.setdefault(e["zone"], {"acquires": 0, "reserves": 0})
+            if e["action"] == "acquire":
+                z["acquires"] += 1
+            elif e["action"] == "reserve":
+                z["reserves"] += 1
+
+        # ---- quality metrics ----------------------------------------------
+        metrics = {
             "wait_ticks_mean": (sum(waits) / len(waits)) if waits else None,
             "wait_ticks_max": max(waits) if waits else None,
         }
-        if extra_metrics:
-            metrics.update(extra_metrics)
+        for k, v in extra.items():
+            if k not in ("sorted_correct", "sorted_total"):
+                metrics[k] = v
+        metrics["sorted_correct"] = extra.get("sorted_correct")
+        metrics["sorted_total"] = extra.get("sorted_total")
         if alloc is not None and alloc.stats.get("calls"):
             metrics["model_latency_ms_mean"] = round(
                 alloc.stats.get("latency_ms_total", 0.0)
                 / alloc.stats["calls"], 1)
-        # arm-arm proximity instrumentation, when the coordinator has it
         if hasattr(coord, "min_pair_dist") and coord.min_pair_dist:
             metrics["min_arm_distance_m"] = dict(coord.min_pair_dist)
-        if hasattr(coord, "prox_events"):
-            self.events.extend(coord.prox_events)
-        data = {"meta": self.meta, "metrics": metrics, "tasks": tasks,
-                "events": self.events,
-                "lock_ledger": (coord.locks.ledger
-                                if hasattr(coord.locks, "ledger")
-                                else [])}
+
+        meta = dict(self.meta)
+        meta["schema_version"] = 2
+        meta["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                             time.gmtime())
+        if verdict is not None:
+            meta["verdict"] = verdict
+
+        data = {"meta": meta, "summary": summary}
+        if objects is not None:
+            data["objects"] = objects
+        data.update({"per_arm": per_arm, "tasks": tasks, "events": events,
+                     "locks": {"by_zone": by_zone, "ledger": ledger},
+                     "metrics": metrics})
         if alloc is not None:
             data["allocator"] = {"stats": dict(alloc.stats),
                                  "log": list(alloc.log)}
