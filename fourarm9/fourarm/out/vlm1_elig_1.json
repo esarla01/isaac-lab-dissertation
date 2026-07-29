@@ -1,0 +1,1692 @@
+{
+ "meta": {
+  "seed": 0,
+  "layout": "designed",
+  "allocator": "vlm1",
+  "condition": "A",
+  "disruptions": "none",
+  "prompt_version": "2026-07-28c+eligible",
+  "eligible_arms": true,
+  "scene": "ycb",
+  "objects": 11,
+  "started_utc": "2026-07-28T13:53:26Z",
+  "schema_version": 4,
+  "finished_utc": "2026-07-28T13:53:26Z",
+  "verdict": "PASS"
+ },
+ "summary": {
+  "verdict": "PASS",
+  "sorted": "11/11",
+  "makespan_ticks": 2637,
+  "tasks_done": 14,
+  "tasks_failed": 0,
+  "requeued": 0,
+  "contended_claims": 5,
+  "blocked_ticks_total": 383,
+  "events_summary": {
+   "near_miss": 1,
+   "arm_idle": 13,
+   "place_fallback": 1
+  }
+ },
+ "objects": [
+  {
+   "name": "ycb_soup_can",
+   "category": "food",
+   "dist_cm": 15.2,
+   "sorted": true,
+   "spawn_xy": [
+    -0.82,
+    0.22
+   ]
+  },
+  {
+   "name": "ycb_banana",
+   "category": "food",
+   "dist_cm": 11.8,
+   "sorted": true,
+   "spawn_xy": [
+    0.05,
+    0.3
+   ]
+  },
+  {
+   "name": "ycb_gelatin_box",
+   "category": "food",
+   "dist_cm": 15.1,
+   "sorted": true,
+   "spawn_xy": [
+    0.82,
+    0.22
+   ]
+  },
+  {
+   "name": "ycb_meat_can",
+   "category": "food",
+   "dist_cm": 15.9,
+   "sorted": true,
+   "spawn_xy": [
+    -0.85,
+    -0.25
+   ]
+  },
+  {
+   "name": "ycb_mustard",
+   "category": "food",
+   "dist_cm": 5.1,
+   "sorted": true,
+   "spawn_xy": [
+    0.75,
+    -0.25
+   ]
+  },
+  {
+   "name": "ycb_mug",
+   "category": "kitchenware",
+   "dist_cm": 13.0,
+   "sorted": true,
+   "spawn_xy": [
+    0.3,
+    0.55
+   ]
+  },
+  {
+   "name": "ycb_mug2",
+   "category": "kitchenware",
+   "dist_cm": 13.6,
+   "sorted": true,
+   "spawn_xy": [
+    0.65,
+    0.02
+   ]
+  },
+  {
+   "name": "ycb_bowl",
+   "category": "kitchenware",
+   "dist_cm": 6.9,
+   "sorted": true,
+   "spawn_xy": [
+    -0.3,
+    0.55
+   ]
+  },
+  {
+   "name": "ycb_power_drill",
+   "category": "tools",
+   "dist_cm": 15.2,
+   "sorted": true,
+   "spawn_xy": [
+    -0.65,
+    -0.02
+   ]
+  },
+  {
+   "name": "ycb_large_clamp",
+   "category": "tools",
+   "dist_cm": 14.9,
+   "sorted": true,
+   "spawn_xy": [
+    0.4,
+    -0.05
+   ]
+  },
+  {
+   "name": "ycb_wood_block",
+   "category": "tools",
+   "dist_cm": 14.4,
+   "sorted": true,
+   "spawn_xy": [
+    -0.15,
+    -0.25
+   ]
+  }
+ ],
+ "per_arm": {
+  "franka_n": {
+   "completed_legs": 2,
+   "blocked_ticks": 51,
+   "travel_m": 8.4792
+  },
+  "franka_s": {
+   "completed_legs": 1,
+   "blocked_ticks": 0,
+   "travel_m": 4.4704
+  },
+  "ur_e": {
+   "completed_legs": 4,
+   "blocked_ticks": 111,
+   "travel_m": 14.966
+  },
+  "ur_w": {
+   "completed_legs": 7,
+   "blocked_ticks": 221,
+   "travel_m": 23.662
+  }
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "ycb_soup_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 246,
+   "wait_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw"
+   ]
+  },
+  {
+   "id": 1,
+   "object": "ycb_banana",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 675,
+   "wait_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "nw"
+   ]
+  },
+  {
+   "id": 2,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 953,
+   "done_tick": 1244,
+   "wait_ticks": 953,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "nw"
+   ]
+  },
+  {
+   "id": 3,
+   "object": "ycb_meat_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 332,
+   "done_tick": 873,
+   "wait_ticks": 332,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw",
+    "sw"
+   ]
+  },
+  {
+   "id": 4,
+   "object": "ycb_mustard",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1324,
+   "done_tick": 1605,
+   "wait_ticks": 1324,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw",
+    "sw"
+   ]
+  },
+  {
+   "id": 5,
+   "object": "ycb_mug",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 521,
+   "done_tick": 771,
+   "wait_ticks": 521,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne"
+   ]
+  },
+  {
+   "id": 6,
+   "object": "ycb_mug2",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 837,
+   "done_tick": 1088,
+   "wait_ticks": 837,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne"
+   ]
+  },
+  {
+   "id": 7,
+   "object": "ycb_bowl",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "model",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 884,
+   "done_tick": 1523,
+   "wait_ticks": 884,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne",
+    "nw"
+   ]
+  },
+  {
+   "id": 8,
+   "object": "ycb_power_drill",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1685,
+   "done_tick": 1935,
+   "wait_ticks": 1685,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "sw"
+   ]
+  },
+  {
+   "id": 9,
+   "object": "ycb_large_clamp",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 2015,
+   "done_tick": 2288,
+   "wait_ticks": 2015,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "sw"
+   ]
+  },
+  {
+   "id": 10,
+   "object": "ycb_wood_block",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "oracle",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 2373,
+   "done_tick": 2636,
+   "wait_ticks": 2373,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "sw"
+   ]
+  },
+  {
+   "id": 11,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 436,
+   "wait_ticks": 0,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "ne"
+   ]
+  },
+  {
+   "id": 12,
+   "object": "ycb_mustard",
+   "dest": [
+    -0.42,
+    -0.28
+   ],
+   "dest_by": "rule",
+   "arm": "franka_s",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 521,
+   "claim_tick": 521,
+   "done_tick": 1090,
+   "wait_ticks": 0,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "se",
+    "sw"
+   ]
+  },
+  {
+   "id": 13,
+   "object": "ycb_large_clamp",
+   "dest": [
+    0.0,
+    0.0
+   ],
+   "dest_by": "rule",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 1306,
+   "claim_tick": 1306,
+   "done_tick": 1576,
+   "wait_ticks": 0,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "se"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "tick": 295,
+   "type": "near_miss",
+   "arms": [
+    "ur_e",
+    "franka_s"
+   ],
+   "ee_dist_m": 0.226,
+   "ee_pos": {
+    "ur_e": [
+     0.1,
+     -0.01,
+     1.26
+    ],
+    "franka_s": [
+     0.0,
+     -0.21,
+     1.21
+    ]
+   },
+   "states": {
+    "ur_e": "TO_PLACE",
+    "franka_s": "IDLE"
+   },
+   "locks": {
+    "ur_e": [
+     "center"
+    ],
+    "franka_s": []
+   }
+  },
+  {
+   "tick": 331,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 520,
+   "type": "arm_idle",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 836,
+   "type": "arm_idle",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 883,
+   "type": "arm_idle",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 952,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 1169,
+   "type": "arm_idle",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 1305,
+   "type": "arm_idle",
+   "arm": "franka_s"
+  },
+  {
+   "tick": 1323,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 1490,
+   "type": "place_fallback",
+   "object": "ycb_mustard",
+   "near": [
+    -0.7,
+    0.5
+   ]
+  },
+  {
+   "tick": 1662,
+   "type": "arm_idle",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 1663,
+   "type": "arm_idle",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 1684,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 2014,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 2372,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  }
+ ],
+ "locks": {
+  "by_zone": {
+   "nw": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "center": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "ne": {
+    "acquires": 4,
+    "reserves": 4
+   },
+   "sw": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "se": {
+    "acquires": 2,
+    "reserves": 2
+   }
+  },
+  "ledger": [
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 121,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 232,
+    "action": "release",
+    "zone": "center",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 233,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 246,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 246,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 332,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 332,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 332,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 436,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 454,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 521,
+    "action": "reserve",
+    "zone": "se",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 521,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 521,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 521,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 521,
+    "action": "acquire",
+    "zone": "se",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 675,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 676,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 720,
+    "action": "release",
+    "zone": "se",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 721,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 771,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 837,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 837,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 873,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 884,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 884,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 884,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 953,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 953,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 953,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1049,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1065,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1066,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1088,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1088,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1090,
+    "action": "release",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 1244,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1306,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1306,
+    "action": "reserve",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1306,
+    "action": "acquire",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1324,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1324,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1324,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1397,
+    "action": "release",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1398,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1425,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1426,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1523,
+    "action": "release",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1576,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 1605,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1685,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1685,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1935,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2015,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2015,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2015,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2128,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2129,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2288,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2373,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2373,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2373,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2485,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2486,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2636,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   }
+  ]
+ },
+ "metrics": {
+  "wait_ticks_mean": 780.2857142857143,
+  "wait_ticks_max": 2373,
+  "sorted_correct": 11,
+  "sorted_total": 11,
+  "model_latency_ms_mean": 4105.3,
+  "min_arm_distance_m": {
+   "ur_w|ur_e": 0.584,
+   "ur_w|franka_s": 0.265,
+   "ur_w|franka_n": 0.309,
+   "ur_e|franka_s": 0.212,
+   "ur_e|franka_n": 0.374,
+   "franka_s|franka_n": 0.357
+  },
+  "travel_m_total": 51.5776,
+  "pad_wait_by_pad": {},
+  "pad_wait_ticks_total": 0
+ },
+ "allocator": {
+  "stats": {
+   "region_mismatches": 1,
+   "calls": 45,
+   "valid_first": 11,
+   "valid_after_feedback": 0,
+   "fallback": 4,
+   "noop": 13,
+   "errors": 0,
+   "rule_assigned": 3,
+   "oracle_resolved": 5,
+   "unnecessary_pad": 0,
+   "latency_ms_total": 184738.4,
+   "noop_watchdog_fired": 3
+  },
+  "log": [
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 0,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4770.9,
+    "reason": "ur_w can pick up ycb_soup_can and deliver it directly to basket_food in the nw zone.",
+    "regions_declared": [
+     "nw"
+    ],
+    "regions_required": [
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1,
+    "result": "valid_first",
+    "task_id": 1,
+    "arm": "franka_n",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4608.4,
+    "reason": "franka_n can pick the banana and deliver it to the food basket in nw.",
+    "regions_declared": [
+     "center",
+     "nw"
+    ],
+    "regions_required": [
+     "center",
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1,
+    "result": "fallback",
+    "latency_ms": 9364.4,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 2,
+      "arm": "ur_e",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "ur_e is idle and eligible to pick ycb_gelatin_box and deliver it to basket_food in nw.",
+      "rejected_because": "arm ur_e cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     },
+     {
+      "attempt": 2,
+      "task_id": 4,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "franka_s is idle and eligible to pick ycb_mustard from se and deliver it to basket_food in nw.",
+      "rejected_because": "arm franka_s cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     }
+    ],
+    "last_reason": "arm franka_s cannot reach both the object and destination; a handover pad is needed"
+   },
+   {
+    "round": 1,
+    "result": "rule_assigned",
+    "task_id": 2,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1,
+    "result": "noop",
+    "latency_ms": 9119.1,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 4,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "franka_s is idle and can pick ycb_mustard and deliver it to basket_food in nw zone.",
+      "rejected_because": "arm franka_s cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot reach both ycb_mustard in se and basket_food in nw; no other idle arm is available to perform the task directly or via pad."
+   },
+   {
+    "round": 241,
+    "result": "noop",
+    "latency_ms": 8554.0,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 4,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "franka_s is idle and can reach ycb_mustard in se to place it in basket_food in nw",
+      "rejected_because": "arm franka_s cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot reach both ycb_mustard and basket_food; no other idle arm can handle any queued task directly or via pad"
+   },
+   {
+    "round": 333,
+    "result": "valid_first",
+    "task_id": 3,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4201.0,
+    "reason": "ur_w is idle and eligible to pick up ycb_meat_can and deliver it to basket_food in nw zone.",
+    "regions_declared": [
+     "nw",
+     "sw"
+    ],
+    "regions_required": [
+     "nw",
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 333,
+    "result": "noop",
+    "latency_ms": 9344.8,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 4,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "franka_s is idle and can pick up ycb_mustard from se and place it in basket_food at nw.",
+      "rejected_because": "arm franka_s cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot reach both ycb_mustard in se and basket_food in nw; no other idle arm can perform the task directly, and a pad handover is required but not yet feasible."
+   },
+   {
+    "round": 438,
+    "result": "noop",
+    "latency_ms": 8028.2,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 4,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "franka_s is idle and can reach ycb_mustard in se to deliver it to basket_food in nw",
+      "rejected_because": "arm franka_s cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot reach both ycb_mustard in se and basket_food in nw; no other idle arm can perform the task directly or via pad"
+   },
+   {
+    "round": 522,
+    "result": "fallback",
+    "latency_ms": 10061.6,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 4,
+      "arm": "ur_e",
+      "via_pad": null,
+      "basket": "basket_food",
+      "model_reason": "ur_e can pick up ycb_mustard from se and deliver it to basket_food in nw.",
+      "rejected_because": "arm ur_e cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     },
+     {
+      "attempt": 2,
+      "task_id": 4,
+      "arm": "ur_e",
+      "via_pad": "pad_nw",
+      "basket": "basket_food",
+      "model_reason": "ur_e can reach ycb_mustard in se and bring it to pad_nw, from which franka_n or ur_w can deliver to basket_food in nw.",
+      "rejected_because": "arm ur_e cannot reach object and pad pad_nw",
+      "unparseable": false
+     }
+    ],
+    "last_reason": "arm ur_e cannot reach object and pad pad_nw"
+   },
+   {
+    "round": 522,
+    "result": "rule_assigned",
+    "task_id": 4,
+    "arm": "franka_s",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 522,
+    "result": "valid_first",
+    "task_id": 5,
+    "arm": "ur_e",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4506.9,
+    "reason": "ur_e is idle and can pick up ycb_mug and place it in basket_kitchenware in the same zone.",
+    "regions_declared": [
+     "ne"
+    ],
+    "regions_required": [
+     "ne"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 838,
+    "result": "valid_first",
+    "task_id": 6,
+    "arm": "ur_e",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4161.3,
+    "reason": "ur_e is idle and can deliver ycb_mug2 directly to basket_kitchenware in the ne zone.",
+    "regions_declared": [
+     "ne"
+    ],
+    "regions_required": [
+     "ne"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 885,
+    "result": "valid_first",
+    "task_id": 7,
+    "arm": "franka_n",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "model",
+    "via_pad": null,
+    "latency_ms": 4090.5,
+    "reason": "franka_n is idle and can pick up ycb_bowl and place it in the kitchenware basket",
+    "regions_declared": [
+     "ne",
+     "nw"
+    ],
+    "regions_required": [
+     "ne",
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 954,
+    "result": "valid_first",
+    "task_id": 2,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 4161.4,
+    "reason": "ur_w is idle and can pick up ycb_gelatin_box from center and place it in basket_food in nw zone.",
+    "regions_declared": [
+     "center",
+     "nw"
+    ],
+    "regions_required": [
+     "center",
+     "nw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1171,
+    "result": "noop",
+    "latency_ms": 8144.0,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 9,
+      "arm": "ur_e",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "ur_e is idle and eligible to pick up ycb_large_clamp and deliver it to basket_tools in sw zone.",
+      "rejected_because": "arm ur_e cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "ur_e is the only idle arm, but it cannot reach both ycb_large_clamp and basket_tools directly; a pad handover is required, but no valid relay path is available with current arm states."
+   },
+   {
+    "round": 1307,
+    "result": "fallback",
+    "latency_ms": 7776.4,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 9,
+      "arm": "ur_e",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "ur_e can pick up ycb_large_clamp and deliver it to basket_tools in sw zone.",
+      "rejected_because": "arm ur_e cannot reach both the object and destination; a handover pad is needed",
+      "unparseable": false
+     },
+     {
+      "attempt": 2,
+      "task_id": 8,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "ur_w can reach both ycb_power_drill and basket_tools in the sw zone.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "last_reason": "arm ur_w is not idle"
+   },
+   {
+    "round": 1307,
+    "result": "rule_assigned",
+    "task_id": 9,
+    "arm": "ur_e",
+    "arm_by": "rule",
+    "dest_by": "oracle"
+   },
+   {
+    "round": 1307,
+    "result": "noop",
+    "latency_ms": 7850.5,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "franka_s is idle and can pick up ycb_wood_block from center and deliver it to basket_tools in sw.",
+      "rejected_because": "arm franka_s cannot grasp object ycb_wood_block",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot grasp ycb_wood_block due to grasp size limitation; no other idle arm is available to handle any queued task."
+   },
+   {
+    "round": 1325,
+    "result": "valid_first",
+    "task_id": 4,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 4010.2,
+    "reason": "ur_w is idle and eligible to pick ycb_mustard and place it in basket_food in the nw zone.",
+    "regions_declared": [
+     "nw"
+    ],
+    "regions_required": [
+     "nw",
+     "sw"
+    ],
+    "region_mismatch": true
+   },
+   {
+    "round": 1325,
+    "result": "noop",
+    "latency_ms": 8340.5,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "franka_s is idle and can reach the wood block and basket_tools in sw zone",
+      "rejected_because": "arm franka_s cannot grasp object ycb_wood_block",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot grasp ycb_wood_block due to grasp size limit; no other idle arm can perform any queued task"
+   },
+   {
+    "round": 1565,
+    "result": "noop",
+    "latency_ms": 8547.7,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "franka_s",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "franka_s is idle and can reach ycb_wood_block in center to deliver it to basket_tools in sw.",
+      "rejected_because": "arm franka_s cannot grasp object ycb_wood_block",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "franka_s cannot grasp ycb_wood_block due to grasp size limitation; no other idle arm can perform the task."
+   },
+   {
+    "round": 1578,
+    "result": "noop",
+    "latency_ms": 7714.0,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "ur_w is idle and eligible to pick up ycb_wood_block and place it in basket_tools.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "No idle arm is eligible for any queued task; waiting for ur_w to become available."
+   },
+   {
+    "round": 1664,
+    "result": "noop",
+    "latency_ms": 7217.6,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "ur_w is the only eligible arm for ycb_wood_block and can deliver it directly to basket_tools in sw.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "No idle arm can perform any queued task; waiting for ur_w to become available."
+   },
+   {
+    "round": 1665,
+    "result": "noop",
+    "latency_ms": 7480.2,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 8,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": null,
+      "model_reason": "ur_w is idle and eligible to pick up ycb_power_drill and place it in the sw zone.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "No idle arm can perform any queued task: ur_w is required for tasks 8 and 9 but is not idle, and no other arm is eligible for those tasks. Waiting for ur_w to become idle."
+   },
+   {
+    "round": 1686,
+    "result": "valid_first",
+    "task_id": 8,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 3932.0,
+    "reason": "ur_w is idle and eligible to pick up ycb_power_drill and deliver it directly to its destination in sw.",
+    "regions_declared": [
+     "sw"
+    ],
+    "regions_required": [
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 1686,
+    "result": "fallback",
+    "latency_ms": 7626.3,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 9,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": null,
+      "model_reason": "ur_w is idle and eligible to pick up ycb_large_clamp from center and deliver it to sw.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     },
+     {
+      "attempt": 2,
+      "task_id": 10,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": "basket_tools",
+      "model_reason": "ur_w is the only eligible arm for ycb_wood_block and can deliver it directly to basket_tools in sw.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "last_reason": "arm ur_w is not idle"
+   },
+   {
+    "round": 2016,
+    "result": "valid_first",
+    "task_id": 9,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 3677.9,
+    "reason": "ur_w is eligible and idle, can directly pick up ycb_large_clamp from center and deliver to sw.",
+    "regions_declared": [
+     "center",
+     "sw"
+    ],
+    "regions_required": [
+     "center",
+     "sw"
+    ],
+    "region_mismatch": false
+   },
+   {
+    "round": 2016,
+    "result": "noop",
+    "latency_ms": 6921.6,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": null,
+      "model_reason": "ur_w is the only eligible arm for ycb_wood_block and can reach both object and destination.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "No idle arm can perform the queued task; ur_w is required but not idle."
+   },
+   {
+    "round": 2257,
+    "result": "noop",
+    "latency_ms": 7051.5,
+    "rejected": [
+     {
+      "attempt": 1,
+      "task_id": 10,
+      "arm": "ur_w",
+      "via_pad": null,
+      "basket": null,
+      "model_reason": "ur_w is eligible and idle, and can directly deliver ycb_wood_block to its destination in sw zone.",
+      "rejected_because": "arm ur_w is not idle",
+      "unparseable": false
+     }
+    ],
+    "attempt": 2,
+    "reason": "No idle arm can perform the queued task; ur_w is required but not idle, and no other arm is eligible for the task."
+   },
+   {
+    "round": 2374,
+    "result": "valid_first",
+    "task_id": 10,
+    "arm": "ur_w",
+    "rejected": [],
+    "arm_by": "model",
+    "dest_by": "oracle",
+    "via_pad": null,
+    "latency_ms": 3475.7,
+    "reason": "ur_w is idle and eligible to move ycb_wood_block directly to its destination in sw.",
+    "regions_declared": [
+     "center",
+     "sw"
+    ],
+    "regions_required": [
+     "center",
+     "sw"
+    ],
+    "region_mismatch": false
+   }
+  ]
+ }
+}
