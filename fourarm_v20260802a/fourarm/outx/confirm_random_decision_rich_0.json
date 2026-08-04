@@ -1,0 +1,1951 @@
+{
+ "meta": {
+  "seed": 0,
+  "layout": "decision_rich",
+  "allocator": "random",
+  "condition": null,
+  "disruptions": "none",
+  "prompt_version": "2026-08-01a",
+  "eligible_arms": false,
+  "timing": "estimate",
+  "b2_objective": null,
+  "b2_contention": null,
+  "scene": "ycb",
+  "objects": 11,
+  "started_utc": "2026-08-03T21:05:55Z",
+  "schema_version": 4,
+  "settle_wait": 0,
+  "settle_phases": "tight",
+  "finished_utc": "2026-08-03T21:05:55Z",
+  "verdict": "PASS"
+ },
+ "summary": {
+  "verdict": "PASS",
+  "sorted": "11/11",
+  "makespan_ticks": 2846,
+  "tasks_done": 12,
+  "tasks_failed": 0,
+  "requeued": 0,
+  "contended_claims": 5,
+  "blocked_ticks_total": 1230,
+  "events_summary": {
+   "near_miss": 1,
+   "arm_idle": 11
+  }
+ },
+ "objects": [
+  {
+   "name": "ycb_soup_can",
+   "category": "food",
+   "dist_cm": 14.7,
+   "sorted": true,
+   "spawn_xy": [
+    0.1,
+    -0.2
+   ]
+  },
+  {
+   "name": "ycb_banana",
+   "category": "food",
+   "dist_cm": 11.7,
+   "sorted": true,
+   "spawn_xy": [
+    0.55,
+    0.1
+   ]
+  },
+  {
+   "name": "ycb_gelatin_box",
+   "category": "food",
+   "dist_cm": 15.0,
+   "sorted": true,
+   "spawn_xy": [
+    -0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "ycb_meat_can",
+   "category": "food",
+   "dist_cm": 15.1,
+   "sorted": true,
+   "spawn_xy": [
+    -0.65,
+    -0.15
+   ]
+  },
+  {
+   "name": "ycb_mustard",
+   "category": "food",
+   "dist_cm": 15.0,
+   "sorted": true,
+   "spawn_xy": [
+    -0.2,
+    0.25
+   ]
+  },
+  {
+   "name": "ycb_mug",
+   "category": "kitchenware",
+   "dist_cm": 13.0,
+   "sorted": true,
+   "spawn_xy": [
+    0.85,
+    -0.25
+   ]
+  },
+  {
+   "name": "ycb_mug2",
+   "category": "kitchenware",
+   "dist_cm": 13.6,
+   "sorted": true,
+   "spawn_xy": [
+    0.3,
+    0.5
+   ]
+  },
+  {
+   "name": "ycb_bowl",
+   "category": "kitchenware",
+   "dist_cm": 6.2,
+   "sorted": true,
+   "spawn_xy": [
+    -0.3,
+    0.45
+   ]
+  },
+  {
+   "name": "ycb_power_drill",
+   "category": "tools",
+   "dist_cm": 15.2,
+   "sorted": true,
+   "spawn_xy": [
+    0.1,
+    0.2
+   ]
+  },
+  {
+   "name": "ycb_large_clamp",
+   "category": "tools",
+   "dist_cm": 14.9,
+   "sorted": true,
+   "spawn_xy": [
+    -0.25,
+    -0.45
+   ]
+  },
+  {
+   "name": "ycb_wood_block",
+   "category": "tools",
+   "dist_cm": 14.4,
+   "sorted": true,
+   "spawn_xy": [
+    -1.05,
+    -0.35
+   ]
+  }
+ ],
+ "per_arm": {
+  "ur_w": {
+   "completed_legs": 6,
+   "blocked_ticks": 774,
+   "travel_m": 21.0463
+  },
+  "ur_e": {
+   "completed_legs": 2,
+   "blocked_ticks": 92,
+   "travel_m": 7.7726
+  },
+  "franka_n": {
+   "completed_legs": 3,
+   "blocked_ticks": 114,
+   "travel_m": 13.2347
+  },
+  "franka_s": {
+   "completed_legs": 1,
+   "blocked_ticks": 250,
+   "travel_m": 2.7746
+  }
+ },
+ "tasks": [
+  {
+   "id": 0,
+   "object": "ycb_soup_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 2555,
+   "done_tick": 2845,
+   "wait_ticks": 2555,
+   "exec_start_tick": 2555,
+   "travel_leg_m": 2.9361,
+   "blocked_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw",
+    "sw"
+   ]
+  },
+  {
+   "id": 1,
+   "object": "ycb_banana",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 654,
+   "wait_ticks": 0,
+   "exec_start_tick": 0,
+   "travel_leg_m": 3.898,
+   "blocked_ticks": 63,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne",
+    "nw"
+   ]
+  },
+  {
+   "id": 2,
+   "object": "ycb_gelatin_box",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 903,
+   "done_tick": 1578,
+   "wait_ticks": 903,
+   "exec_start_tick": 903,
+   "travel_leg_m": 2.732,
+   "blocked_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw"
+   ]
+  },
+  {
+   "id": 3,
+   "object": "ycb_meat_can",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 867,
+   "done_tick": 1769,
+   "wait_ticks": 867,
+   "exec_start_tick": 867,
+   "travel_leg_m": 2.7468,
+   "blocked_ticks": 613,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "nw",
+    "sw"
+   ]
+  },
+  {
+   "id": 4,
+   "object": "ycb_mustard",
+   "dest": [
+    -0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1,
+   "done_tick": 251,
+   "wait_ticks": 1,
+   "exec_start_tick": 1,
+   "travel_leg_m": 2.3217,
+   "blocked_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "nw"
+   ]
+  },
+  {
+   "id": 5,
+   "object": "ycb_mug",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 0,
+   "done_tick": 410,
+   "wait_ticks": 0,
+   "exec_start_tick": 0,
+   "travel_leg_m": 3.0003,
+   "blocked_ticks": 92,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne",
+    "se"
+   ]
+  },
+  {
+   "id": 6,
+   "object": "ycb_mug2",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_e",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 503,
+   "done_tick": 769,
+   "wait_ticks": 503,
+   "exec_start_tick": 503,
+   "travel_leg_m": 2.9755,
+   "blocked_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne"
+   ]
+  },
+  {
+   "id": 7,
+   "object": "ycb_bowl",
+   "dest": [
+    0.7,
+    0.5
+   ],
+   "dest_by": "given",
+   "arm": "franka_n",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1718,
+   "done_tick": 2305,
+   "wait_ticks": 1718,
+   "exec_start_tick": 1718,
+   "travel_leg_m": 2.8672,
+   "blocked_ticks": 51,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "ne",
+    "nw"
+   ]
+  },
+  {
+   "id": 8,
+   "object": "ycb_power_drill",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 320,
+   "done_tick": 788,
+   "wait_ticks": 320,
+   "exec_start_tick": 320,
+   "travel_leg_m": 3.734,
+   "blocked_ticks": 161,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "sw"
+   ]
+  },
+  {
+   "id": 9,
+   "object": "ycb_large_clamp",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 1849,
+   "done_tick": 2097,
+   "wait_ticks": 1849,
+   "exec_start_tick": 1849,
+   "travel_leg_m": 2.5741,
+   "blocked_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "sw"
+   ]
+  },
+  {
+   "id": 10,
+   "object": "ycb_wood_block",
+   "dest": [
+    -0.7,
+    -0.5
+   ],
+   "dest_by": "given",
+   "arm": "ur_w",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 0,
+   "claim_tick": 2164,
+   "done_tick": 2474,
+   "wait_ticks": 2164,
+   "exec_start_tick": 2164,
+   "travel_leg_m": 2.8411,
+   "blocked_ticks": 0,
+   "kind": "primary",
+   "waiting_on": null,
+   "required_zones": [
+    "sw"
+   ]
+  },
+  {
+   "id": 13,
+   "object": "ycb_soup_can",
+   "dest": [
+    -0.42,
+    -0.28
+   ],
+   "dest_by": "rule",
+   "arm": "franka_s",
+   "done": true,
+   "failed": false,
+   "attempts": 0,
+   "submit_tick": 1,
+   "claim_tick": 1,
+   "done_tick": 610,
+   "wait_ticks": 0,
+   "exec_start_tick": 1,
+   "travel_leg_m": 1.5035,
+   "blocked_ticks": 250,
+   "kind": "handover_leg",
+   "waiting_on": null,
+   "required_zones": [
+    "center",
+    "sw"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "tick": 275,
+   "type": "near_miss",
+   "arms": [
+    "franka_s",
+    "franka_n"
+   ],
+   "ee_dist_m": 0.218,
+   "ee_pos": {
+    "franka_s": [
+     0.06,
+     -0.2,
+     1.08
+    ],
+    "franka_n": [
+     0.2,
+     -0.04,
+     1.02
+    ]
+   },
+   "states": {
+    "franka_s": "TO_PICK",
+    "franka_n": "TO_PLACE"
+   },
+   "locks": {
+    "franka_s": [
+     "center"
+    ],
+    "franka_n": [
+     "nw"
+    ]
+   }
+  },
+  {
+   "tick": 319,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 502,
+   "type": "arm_idle",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 765,
+   "type": "arm_idle",
+   "arm": "franka_s"
+  },
+  {
+   "tick": 835,
+   "type": "arm_idle",
+   "arm": "ur_e"
+  },
+  {
+   "tick": 866,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 902,
+   "type": "arm_idle",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 1717,
+   "type": "arm_idle",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 1848,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 2163,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  },
+  {
+   "tick": 2438,
+   "type": "arm_idle",
+   "arm": "franka_n"
+  },
+  {
+   "tick": 2554,
+   "type": "arm_idle",
+   "arm": "ur_w"
+  }
+ ],
+ "locks": {
+  "by_zone": {
+   "ne": {
+    "acquires": 4,
+    "reserves": 4
+   },
+   "nw": {
+    "acquires": 6,
+    "reserves": 6
+   },
+   "se": {
+    "acquires": 1,
+    "reserves": 1
+   },
+   "center": {
+    "acquires": 3,
+    "reserves": 3
+   },
+   "sw": {
+    "acquires": 6,
+    "reserves": 6
+   }
+  },
+  "ledger": [
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "reserve",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 0,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 1,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 1,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 95,
+    "action": "release",
+    "zone": "se",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 105,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 187,
+    "action": "release",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 188,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 251,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 251,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 251,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 251,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 320,
+    "action": "reserve",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 320,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 372,
+    "action": "release",
+    "zone": "center",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 373,
+    "action": "acquire",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 373,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 410,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 502,
+    "action": "release",
+    "zone": "center",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 503,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 503,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 610,
+    "action": "release",
+    "zone": "sw",
+    "arm": "franka_s"
+   },
+   {
+    "tick": 611,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 654,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 769,
+    "action": "release",
+    "zone": "ne",
+    "arm": "ur_e"
+   },
+   {
+    "tick": 788,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 867,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 867,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 867,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 903,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 903,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 965,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1578,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1579,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1718,
+    "action": "reserve",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1718,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1769,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1769,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1849,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1849,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 1924,
+    "action": "release",
+    "zone": "nw",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 1925,
+    "action": "acquire",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 2097,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2164,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2164,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2305,
+    "action": "release",
+    "zone": "ne",
+    "arm": "franka_n"
+   },
+   {
+    "tick": 2474,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2555,
+    "action": "reserve",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2555,
+    "action": "reserve",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2555,
+    "action": "acquire",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2655,
+    "action": "release",
+    "zone": "sw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2656,
+    "action": "acquire",
+    "zone": "nw",
+    "arm": "ur_w"
+   },
+   {
+    "tick": 2845,
+    "action": "release",
+    "zone": "nw",
+    "arm": "ur_w"
+   }
+  ]
+ },
+ "metrics": {
+  "wait_ticks_mean": 906.6666666666666,
+  "wait_ticks_max": 2555,
+  "sorted_correct": 11,
+  "sorted_total": 11,
+  "model_latency_ms_mean": 0.0,
+  "min_arm_distance_m": {
+   "ur_w|ur_e": 0.499,
+   "ur_w|franka_s": 0.344,
+   "ur_w|franka_n": 0.353,
+   "ur_e|franka_s": 0.472,
+   "ur_e|franka_n": 0.348,
+   "franka_s|franka_n": 0.17
+  },
+  "travel_m_total": 44.8282,
+  "pad_wait_by_pad": {},
+  "pad_wait_ticks_total": 0,
+  "phase_dwell": [
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 318
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 279
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 268
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 267
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 215
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 182
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 166
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 136
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 116
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 68
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 43
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 502
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 469
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 443
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 442
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 407
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 203
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 184
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 154
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 135
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 92
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 68
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 764
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "DESCEND",
+    "ticks_to_idle": 487
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "ATTACH",
+    "ticks_to_idle": 434
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "LIFT",
+    "ticks_to_idle": 433
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 393
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "LOWER",
+    "ticks_to_idle": 312
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "RELEASE",
+    "ticks_to_idle": 283
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "RETREAT",
+    "ticks_to_idle": 253
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 228
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 155
+   },
+   {
+    "arm": "franka_s",
+    "type": "franka",
+    "phase": "SETTLING",
+    "ticks_to_idle": 104
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 332
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 281
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 269
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 268
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 217
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 191
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 169
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 139
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 121
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 66
+   },
+   {
+    "arm": "ur_e",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 43
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 546
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 429
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 419
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 418
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 364
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 193
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 175
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 145
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 125
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 78
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 54
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 902
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "DESCEND",
+    "ticks_to_idle": 801
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "ATTACH",
+    "ticks_to_idle": 758
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "LIFT",
+    "ticks_to_idle": 757
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 715
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "LOWER",
+    "ticks_to_idle": 546
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "RELEASE",
+    "ticks_to_idle": 481
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "RETREAT",
+    "ticks_to_idle": 451
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 418
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 248
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "SETTLING",
+    "ticks_to_idle": 188
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 814
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "DESCEND",
+    "ticks_to_idle": 710
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "ATTACH",
+    "ticks_to_idle": 589
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "LIFT",
+    "ticks_to_idle": 588
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 545
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "LOWER",
+    "ticks_to_idle": 440
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "RELEASE",
+    "ticks_to_idle": 377
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "RETREAT",
+    "ticks_to_idle": 347
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 316
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 139
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "SETTLING",
+    "ticks_to_idle": 93
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 981
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 945
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 922
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 921
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 883
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 214
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 190
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 160
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 142
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 79
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 55
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 314
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 263
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 251
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 250
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 203
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 171
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 154
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 124
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 103
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 66
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 43
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 720
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "DESCEND",
+    "ticks_to_idle": 600
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "ATTACH",
+    "ticks_to_idle": 553
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "LIFT",
+    "ticks_to_idle": 552
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 514
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "LOWER",
+    "ticks_to_idle": 393
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "RELEASE",
+    "ticks_to_idle": 312
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "RETREAT",
+    "ticks_to_idle": 282
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 254
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 133
+   },
+   {
+    "arm": "franka_n",
+    "type": "franka",
+    "phase": "SETTLING",
+    "ticks_to_idle": 81
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PICK",
+    "ticks_to_idle": 390
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "DESCEND",
+    "ticks_to_idle": 301
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "ATTACH",
+    "ticks_to_idle": 278
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LIFT",
+    "ticks_to_idle": 277
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "TO_PLACE",
+    "ticks_to_idle": 238
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "LOWER",
+    "ticks_to_idle": 188
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RELEASE",
+    "ticks_to_idle": 170
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "RETREAT",
+    "ticks_to_idle": 140
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "GO_HOME",
+    "ticks_to_idle": 122
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "PRE_TUCK",
+    "ticks_to_idle": 80
+   },
+   {
+    "arm": "ur_w",
+    "type": "ur10",
+    "phase": "SETTLING",
+    "ticks_to_idle": 56
+   }
+  ]
+ },
+ "allocator": {
+  "stats": {
+   "calls": 5489,
+   "replans": 20,
+   "assignments": 18,
+   "relays": 1,
+   "no_legal_option": 47,
+   "invalidated": 0
+  },
+  "log": [
+   {
+    "order": [
+     10,
+     6,
+     5,
+     8,
+     1,
+     3,
+     0,
+     7,
+     9,
+     2,
+     4
+    ],
+    "matching": {
+     "1": "franka_n",
+     "6": "ur_e",
+     "8": "franka_s",
+     "10": "ur_w"
+    },
+    "n_legal": {
+     "1": 1,
+     "5": 0,
+     "6": 1,
+     "8": 2,
+     "10": 1
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     9,
+     10,
+     8,
+     5,
+     6,
+     7,
+     2,
+     3,
+     0,
+     4
+    ],
+    "matching": {
+     "5": "ur_e",
+     "8": "franka_s",
+     "9": "ur_w"
+    },
+    "n_legal": {
+     "5": 1,
+     "8": 2,
+     "9": 1,
+     "10": 0
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     0,
+     7,
+     2,
+     10,
+     9,
+     8,
+     4,
+     6,
+     3
+    ],
+    "matching": {
+     "0": "franka_s",
+     "2": "ur_w"
+    },
+    "n_legal": {
+     "0": 2,
+     "2": 1,
+     "7": 0
+    },
+    "relays": [
+     0
+    ]
+   },
+   {
+    "order": [
+     4,
+     10,
+     2,
+     3,
+     8,
+     9,
+     6,
+     7
+    ],
+    "matching": {
+     "4": "ur_w"
+    },
+    "n_legal": {
+     "4": 1
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     7,
+     8,
+     2,
+     9,
+     3,
+     10,
+     6
+    ],
+    "matching": {
+     "8": "ur_w"
+    },
+    "n_legal": {
+     "7": 0,
+     "8": 1
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     6,
+     7,
+     9,
+     2,
+     3,
+     10
+    ],
+    "matching": {
+     "6": "ur_e"
+    },
+    "n_legal": {
+     "6": 1
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     7,
+     3,
+     2,
+     10,
+     9,
+     0
+    ],
+    "matching": {
+     "3": "ur_w"
+    },
+    "n_legal": {
+     "0": 0,
+     "2": 0,
+     "3": 1,
+     "7": 0,
+     "9": 0,
+     "10": 0
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     10,
+     9,
+     2,
+     0,
+     7
+    ],
+    "matching": {
+     "2": "franka_n"
+    },
+    "n_legal": {
+     "0": 0,
+     "2": 1,
+     "7": 0,
+     "9": 0,
+     "10": 0
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     0,
+     9,
+     10,
+     7
+    ],
+    "matching": {
+     "7": "franka_n"
+    },
+    "n_legal": {
+     "0": 0,
+     "7": 1,
+     "9": 0,
+     "10": 0
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     9,
+     10,
+     0
+    ],
+    "matching": {
+     "9": "ur_w"
+    },
+    "n_legal": {
+     "0": 0,
+     "9": 1,
+     "10": 0
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     10,
+     0
+    ],
+    "matching": {
+     "10": "ur_w"
+    },
+    "n_legal": {
+     "0": 0,
+     "10": 1
+    },
+    "relays": []
+   },
+   {
+    "order": [
+     0
+    ],
+    "matching": {
+     "0": "ur_w"
+    },
+    "n_legal": {
+     "0": 1
+    },
+    "relays": []
+   }
+  ]
+ }
+}

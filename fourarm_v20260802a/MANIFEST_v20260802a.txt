@@ -1,0 +1,148 @@
+MANIFEST for fourarm_v20260802a
+built 2026-08-02 10:44 UTC
+supersedes fourarm_v20260731a (md5 431ce63a6784d98d0f3a0145ad3cac12)
+
+Read docs/changes-2026-08-02.md first. It covers everything delivered
+since the 07-31 snapshot. docs/handoff-2026-07-31-*.md is the previous
+handoff and is now partly out of date; the changes doc names exactly
+which sections.
+
+Deliberately absent: __pycache__ and .pyc, out/, probes/, runs/, and
+any API key. Keys live in the shell only, never in the tree.
+
+FILES (md5, path)
+----------------------------------------------------------------------
+7992286bb736d090c9b7cbd53792abba  ./docs/changes-2026-08-02.md
+4abf06ff80e2cc9819f9eec3522505db  ./docs/handoff-2026-07-31-timing-layouts-and-buffer.md
+d9339b9213eeade098dfee179ad882e8  ./fourarm/AGENTS.md
+8e64b85bb0b211d543c9a063a1515424  ./fourarm/CHANGES_2026-07-25.md
+d5b8c8d071a9d89adabee9f7a2544317  ./fourarm/CHANGES_2026-07-27.md
+ee20d27cb5871a64a3c7897c0bafb0ae  ./fourarm/LOGGING_SCHEMA.md
+a8ea44b631cc7d935c516f3c0d0ac3b2  ./fourarm/MANIFEST_v1.txt
+d18df82a4f09b6da599296e1ab1e8f98  ./fourarm/analysis/analyze.py
+429d02c6648b66a46cdac075047f4fef  ./fourarm/analysis/buffer_value.py
+f27541e2b09e1e49987060255478da77  ./fourarm/analysis/calibrate_timing.py
+959124b6bc10833445f9c26fcdc2d8a9  ./fourarm/analysis/frozen_coord.py
+c51835ba94f9172354114a9e57367bed  ./fourarm/analysis/input_audit.py
+0833b273cbb0ec36cfa05951401f7842  ./fourarm/analysis/layout_audit.py
+da2b75ab3fc5a906fe5896c20b8a9688  ./fourarm/analysis/perception_floor.py
+7c4a7863bba6bfcbfbbedd55684cd4a6  ./fourarm/analysis/probe_replay.py
+457f580a1eb251a59ded480ccd3f0fbe  ./fourarm/analysis/probe_store.py
+df5707f3a30f7b3d2cbc1239e0b00c24  ./fourarm/analysis/reach_envelope.py
+0e8f16ec7bf5dc47e8602879a622f259  ./fourarm/analysis/trace_episode.py
+626197e1558a7abe5fcfb87710fcbcbf  ./fourarm/analysis/verify_contention.py
+3fffd13bfe6acbc9114929a48ee6f883  ./fourarm/analysis/verify_disruptions.py
+7b046da9b347dd99551e1c717e7a7d6a  ./fourarm/archive/README-3_layer1.md
+20d592260b7e0bca8d7bb43555af6da2  ./fourarm/archive/retired_b2_contention.py
+7d43c16d3a964635894fb0af1c8dc362  ./fourarm/archive/ycb_proposal.md
+fecc5daa3b22356166b07897719962f5  ./fourarm/core/__init__.py
+8f3380eb2c7089b19b5ea0004b8db5a7  ./fourarm/core/cell/__init__.py
+bbfc29b28ddd44adf82786b8c15afcaa  ./fourarm/core/cell/arms.py
+73d10823714c3cf8aab90c81eec1df68  ./fourarm/core/cell/cell_config.py
+bde150029e71d4758697ff631053b083  ./fourarm/core/cell/locks.py
+f2def64d3ef2c5d56b3350e0a3cf7459  ./fourarm/core/cell/reachability/gen_reachability.py
+fc85584625872aaa9a5003bbdd88ad88  ./fourarm/core/cell/reachability/rasters/franka_n.npz
+4407ea4f946e403ce036fa0addae07b9  ./fourarm/core/cell/reachability/rasters/franka_s.npz
+5523097695948c852c8277a2a7c246bf  ./fourarm/core/cell/reachability/rasters/ur_e.npz
+a5cb475318a6184e99714960f7c6ee2d  ./fourarm/core/cell/reachability/rasters/ur_w.npz
+6947f5db3e5cac0384a3824a9d29bdc9  ./fourarm/core/cell/scene_cfg.py
+e252cabe90f4f75fef7ec43f789ca274  ./fourarm/core/cell/zones.py
+87f01d77ed6983a0130a3619a0b8d478  ./fourarm/core/control/__init__.py
+4e8bf52fe4d497829345a10c59178d69  ./fourarm/core/control/disruptions.py
+f8d989d4a5204d2f1d0245daeee2ef71  ./fourarm/core/control/tasks.py
+cf83bbdf34068d9b42a1dc39cf32f06f  ./fourarm/core/decision/__init__.py
+84ffaef33c90f95fe3c04240a1bad220  ./fourarm/core/decision/model_registry.py
+23db28ee1456d7957e84eb030eec4e65  ./fourarm/core/decision/optimal_allocator.py
+5e7d281bdfd1203a61b829ccbaa35d79  ./fourarm/core/decision/random_allocator.py
+2b48bd2206701c01bc1e53335e472bcd  ./fourarm/core/decision/state_builder.py
+8ca5189ff8176bec11edf89403ef7c66  ./fourarm/core/decision/vlm_allocator.py
+a8e19935578f4e0398cd44cd7279ceb8  ./fourarm/env/models.env
+affd0dd702b3dff99a7582f7f4f2cda5  ./fourarm/experiments/PLAYBOOK.md
+d41d8cd98f00b204e9800998ecf8427e  ./fourarm/experiments/__init__.py
+d41d8cd98f00b204e9800998ecf8427e  ./fourarm/experiments/cubes/__init__.py
+6453bb381dce5bbf8c1bbb9ceea941a6  ./fourarm/experiments/cubes/run_sorting_demo.py
+7935dafa7f20df04175dbe0253b80ba1  ./fourarm/experiments/cubes/sorting_scene.py
+c0c5a15c5686bbdd5bb64b22e3be3a23  ./fourarm/gitignore
+2cc991bc864a348a7019f10adc285ff3  ./fourarm/instrumentation/__init__.py
+a5044c9967d1c41d6b11c5ce071f48a4  ./fourarm/instrumentation/episode_logger.py
+13af873871a98fe6953ca0923c395f00  ./fourarm/instrumentation/recorder.py
+a574931d2748ddded2493c2a3bb84f2e  ./fourarm/run_experiment.py
+324ca57f313e6263ebd38e6ddec3d360  ./fourarm/run_layer2_test.py
+3b90b68a5d4e6ecd41df1193ffc27fba  ./fourarm/run_layer3_test.py
+3cbe47e6f4fdde7812e3b968ed7834bf  ./fourarm/run_smoke_test.py
+219ea98dd1a9030e3e47ccc18c55a48e  ./fourarm/run_state_tracer.py
+bce8a9b1f6ab89ce66a496c5c1fa5f7b  ./fourarm/ycb/README.md
+0527f9a1ccb935ef0a8ee2ab9a93da27  ./fourarm/ycb/cli_names.py
+e00cc29c2b56f2c24486e4c954e94ced  ./fourarm/ycb/layouts.py
+ddac2984050ce4fc2aef8accd26f7f50  ./fourarm/ycb/run_probe_diag.py
+3bb248ada128bc45b1cc37faa22bd5de  ./fourarm/ycb/run_ycb_probe.py
+68d75a4776181d6ea9dbebd2dd0e32fd  ./fourarm/ycb/run_ycb_probe_poses.py
+5768f4d0f9446f5ba6caeba7e5434719  ./fourarm/ycb/run_ycb_smoke.py
+a0684604a42f9b77c417c6b540c5987e  ./fourarm/ycb/run_ycb_sort.py
+f82994b487230d0c2ab9849d5c8babbf  ./fourarm/ycb/ycb_objects.py
+9d0c07deb58d6333db3ff09afc3d396a  ./fourarm/ycb/ycb_scene.py
+da53a770b0188ef4406fb9ee39c4b4e1  ./harness/check_columns.py
+df99018bda63a602f8560eba5ea60eed  ./harness/h_analyze.py
+6d79b063481825b4b07583e6f56c4b2e  ./harness/h_audit_trail.py
+2903e6a062256d9d91c027afa296cad2  ./harness/h_cli_names.py
+280c91fde87fe9ba161e563d7780e296  ./harness/h_condition_v.py
+6cce303d35bcffafb148e80c3574898a  ./harness/h_disruption_fixes.py
+a6d5a5937bb86d3dec5b76ef6483a805  ./harness/h_eligible_arms.py
+5f3565b38d80f71aaec104afc417fc6d  ./harness/h_floor_test.py
+0629b2f6644618d21ef5010e6d6432af  ./harness/h_frame_gate.py
+e03688772a460d652fd57cba139c211b  ./harness/h_frame_rot.py
+5fc2703f543fbc04c71b0a5a0e39bd52  ./harness/h_frozen_coord.py
+14313eb54ce240204157941b5e3d1a76  ./harness/h_input_audit.py
+abae83d2dad41c69a70e149aa9f464e0  ./harness/h_leg_travel.py
+f85765e497c4c2586f913a479fecd52f  ./harness/h_logging_lock.py
+436c7a092419dc9e222ea55656f2f2d6  ./harness/h_model_registry.py
+056663bc0067efcd96cbbdd7d53249fc  ./harness/h_model_relay.py
+7995864bec89588990c8febd6cbecb7e  ./harness/h_pad_router.py
+f070d5fb9318d03b53f8db70e7eb03ef  ./harness/h_probe_replay.py
+668702c2f099fdabd0268ebd7645561e  ./harness/h_probe_store.py
+703d1712c805601e54c0bdfdc6dc4cd3  ./harness/h_random_valid.py
+966c586742d5fa29707b6e891183dfb9  ./harness/h_rejections.py
+9a2b7f4145b5061e25d433f2710e6749  ./harness/h_state_enrich.py
+c418b75852a316bc5e1d03f3a8b54d2d  ./harness/h_timing.py
+442fd39bf085bdc4dab4694ad930fdf8  ./harness/h_timing_table.py
+c6bf03c8272fefeca2a6a0f0481b66c9  ./harness/h_trace_state.py
+ef631d413a7be546e410264d20e5b3a3  ./harness/h_travel_d1.py
+c0ab9b8cc6db31a00756b0c0f2263084  ./harness/h_violations.py
+56428c41b047e56ffe7a40d21dead517  ./scope/ErinSarlak_MSc_Scope_v2.md
+77e3d3fbbb5561bc3c1b742bf99611b9  ./scope/ErinSarlak_MSc_Scope_v4.md
+87f98f93f4b0aa4d79bb61ec420e3881  ./scope/allocator_specifications.md
+
+HARNESS RESULTS (run in this tree immediately before packing)
+----------------------------------------------------------------------
+h_analyze.py               RESULT: ALL PASS
+h_audit_trail.py           RESULT: ALL PASS
+h_cli_names.py             RESULT: ALL PASS
+h_condition_v.py           RESULT: ALL PASS
+h_disruption_fixes.py      RESULT: ALL PASS
+h_eligible_arms.py         RESULT: ALL PASS
+h_floor_test.py            RESULT: ALL PASS
+h_frame_gate.py            RESULT: ALL PASS
+h_frame_rot.py             RESULT: ALL PASS
+h_frozen_coord.py          RESULT: ALL PASS
+h_input_audit.py           RESULT: ALL PASS
+h_leg_travel.py            RESULT: ALL PASS
+h_logging_lock.py          RESULT: ALL PASS
+h_model_registry.py        RESULT: ALL PASS
+h_model_relay.py           RESULT: ALL PASS
+h_pad_router.py            RESULT: ALL PASS
+h_probe_replay.py          RESULT: ALL PASS
+h_probe_store.py           RESULT: ALL PASS
+h_random_valid.py          RESULT: ALL PASS
+h_rejections.py            RESULT: ALL PASS
+h_state_enrich.py          RESULT: ALL PASS
+h_timing.py                RESULT: ALL PASS
+h_timing_table.py          RESULT: ALL PASS
+h_trace_state.py           RESULT: ALL PASS
+h_travel_d1.py             RESULT: ALL PASS
+h_violations.py            RESULT: ALL PASS
+
+26/26 ALL PASS
+
+NOT verifiable offline, run both before trusting this tree:
+  experiments/cubes/run_sorting_demo.py     (Isaac, must print 8/8)
+  analysis/probe_replay.py --verify <consults.jsonl>
